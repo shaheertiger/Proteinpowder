@@ -28,6 +28,10 @@ const pages = new Set(
     .filter(Boolean)
 );
 for (const { path } of generatedRoutes()) pages.add(path.replace(/^\/|\/$/g, ''));
+// Topic hubs come from data/topics.json via src/pages/[hub].astro.
+for (const t of JSON.parse(readFileSync(join(import.meta.dirname, '..', 'data', 'topics.json'), 'utf8')).topics) {
+  pages.add(t.hub.replace(/^\/|\/$/g, ''));
+}
 
 const problems = [];
 

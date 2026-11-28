@@ -6,6 +6,8 @@ const MIN_WORD_COUNT = 2500;
 // Utility, legal and author pages are not articles — the minimum applies to
 // buyer's guides and how-tos, where thin content is the real risk.
 const EXCLUDED_PAGES = [
+  // Topic hubs: generated index pages listing a topic's guides (data/topics.json).
+  '[hub].astro',
   'index.astro',
   'best-of.astro',
   '404.astro',

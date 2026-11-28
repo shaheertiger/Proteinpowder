@@ -13,17 +13,24 @@ interface Entry {
   modified: string;
 }
 
+/** Commit-subject marker for non-content edits; see readGitDates. */
+export const SKIP_DATES = '[skip-dates]';
+
 function readGitDates(): Record<string, Entry> {
   const out: Record<string, Entry> = {};
   try {
     const raw = execSync(
-      'git log --pretty=format:%x01%cI --name-only --diff-filter=AMR -- src/pages',
+      'git log --pretty=format:%x01%cI%x02%s --name-only --diff-filter=AMR -- src/pages',
       { encoding: 'utf8', maxBuffer: 128 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] },
     );
     for (const block of raw.split('\x01')) {
       const lines = block.split('\n').filter(Boolean);
       if (lines.length === 0) continue;
-      const iso = lines[0].trim();
+      const [iso0, subject = ''] = lines[0].split('\x02');
+      const iso = iso0.trim();
+      // Commits marked [skip-dates] change markup, links or schema only, not the
+      // content a reader would call an update, so they never move dateModified.
+      if (subject.includes(SKIP_DATES)) continue;
       const date = iso.slice(0, 10);
       if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) continue;
       for (const file of lines.slice(1)) {

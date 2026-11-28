@@ -1,9 +1,65 @@
 ---
 name: daily-publish
-description: The daily article run. Publishes ten articles a day (five built for Google, five built for Bing, per the rules in this file), wires them into their pillars and the index, runs every gate, and pushes to main. Use when the daily publishing Routine fires, or when asked to run the daily batch manually.
+description: The daily topic run. Adds 2-4 pages a day to the best-earning but thinnest topic in data/topics.json (Bing-first), wires them into the topic map, runs every gate, and opens ONE pull request for the day. Never pushes to main and never merges. Use when the daily publishing Routine fires, or when asked to run the daily batch manually.
 ---
 
 # Daily publish run
+
+## READ FIRST (28 Nov 2026): the topic plan replaces the old daily batch
+
+Bing (plus DuckDuckGo, Yahoo and Ecosia, which use its index) is about 97% of our
+search traffic, and on the sister sites Bing pays for whole topics, not single pages.
+Where this section disagrees with anything below it, this section wins.
+
+**Daily output: 2-4 pages, one topic, one pull request.**
+
+1. **Data.** `npm run bing` (Bing queries + pages into `content/analytics/bing/<date>/`),
+   then pull Vercel search landing pages (Vercel MCP `aggregate_pageviews`, by
+   `requestPath` x `referrerHostname`, referrers bing.com, duckduckgo.com,
+   search.yahoo.com, ecosia.org, search.brave.com) into `data/vercel-search-<date>.json`
+   (same shape as the existing file). Then `npm run topics:score` to rebuild
+   `docs/topic-scoreboard.md`.
+2. **Click-rate rewrites first, from Dec 12 only** (title freeze until then, see below):
+   pages with 300+ Bing impressions and under 1% CTR, or at #4-10. Max 5 a week, each
+   logged in `docs/what-works.md` and judged after 14 days.
+3. **Broken URLs.** Any URL Bing still shows that now 404s or redirects badly gets a
+   301 in `vercel.json` (or the page rebuilt).
+4. **Fill a topic.** Build order across topics: store-brand, weight gain, whey, clear,
+   casein, plant; finish a topic to 15+ pages before starting the next. Re-rank every
+   Monday by Bing impressions per page in `docs/topic-scoreboard.md` ("What to fill
+   next"): always fill the best-earning but thinnest topic. Inside a topic, build the
+   first missing type in this order: "best" main page, cost guide, 3-6 how-tos, 2-4
+   exact-question pages (real Bing queries word for word), "best X for {use}"
+   variants, then one X vs Y only where Bing already shows impressions for that pair.
+   No new brand-only reviews unless Bing shows 20+ impressions for the brand query.
+5. **Template** for every new page: title 44-62 characters, keyword in the first five
+   words, a number and 2026 (cost and question pages put the answer in the title);
+   description 105-160 characters with the real number or answer; page-type label,
+   "Updated {Month Year}", H1 = the exact keyword, 2-3 answer sentences with numbers,
+   quick picks or an at-a-glance table; TOC and numbered H2s; roundups 3,000+ words with
+   a table, cost pages 3+ tables (by store, by size, cost per 25 g); FAQ of 6-12 real
+   Bing queries with FAQPage schema; common mistakes; related guides; the bottom line.
+   Prices from the retailer or brand listing with the date checked; cost per 25 g shown.
+6. **Honesty.** Never write "we tested" unless literally true; use a true method line.
+   Certifications only if verified on the certifier's database, else "no third-party
+   seal found (checked {date})". Affiliate disclosure on every money page.
+7. **Wire it in.** Add every new page to its topic in `data/topics.json` in the same
+   commit (the hub, breadcrumbs, "Everything Else" and Related Guides blocks then
+   update themselves). `npm run validate:all` must pass (it includes
+   `topics:score --check`, which fails if a page is in no topic).
+8. **Publish = a pull request.** Branch `daily/<YYYY-MM-DD>` from `main`, commit,
+   push, open a PR listing each URL with its topic and type. **Never push to main,
+   never merge.** The owner merges. After merge, the `postbuild` hook sends only the
+   new or changed URLs to IndexNow.
+9. **Dates.** dateModified and sitemap lastmod come from the last git commit that
+   touched the page. Only a real content change may move them: a commit that only
+   changes markup, links or schema must have `[skip-dates]` in its subject.
+10. **Report.** Daily: the URLs published, their topic and type. Every Monday, five
+   lines: Bing clicks and impressions this week vs last; top 5 pages; impressions per
+   page by topic; the topic being filled next; the CTR rewrites planned.
+
+The sections below are the earlier playbook. Their research notes still apply; their
+"ten articles a day", "five for Google" and "push to main" rules do not.
 
 **Ten articles a day: five built for Google and five built for Bing.** Topic choice
 follows the search-engine rules in section 0, which are based on the site's own
@@ -565,13 +621,15 @@ npm run images:status
 ## 6. Publish
 
 ```bash
+git checkout -b daily/<YYYY-MM-DD> origin/main
 git add -A
-git commit -m "Add ten articles (<date>): <short topic list>"   # + the standard trailers
-git push origin main
+git commit -m "Topic fill (<date>): <topic>, <n> pages"   # + the standard trailers
+git push -u origin daily/<YYYY-MM-DD>
 ```
 
-Straight to `main`; Vercel deploys and the `postbuild` hook submits the new URLs to
-IndexNow automatically. No PR — that is the configured workflow.
+Then open one pull request for the day. Never push to `main` and never merge: the
+owner merges. After merge, Vercel deploys and the `postbuild` hook sends only the new
+or changed URLs to IndexNow.
 
 ## 7. Report
 

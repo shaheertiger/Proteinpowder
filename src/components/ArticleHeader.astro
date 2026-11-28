@@ -14,6 +14,7 @@ import AuthorAvatar from "./AuthorAvatar.astro";
 import AdUnit from "./AdUnit.astro";
 import type { Author } from "../data/authors";
 import type { PageDates } from "../data/dates";
+import { breadcrumbsFor, topicForPage } from "../lib/topics";
 
 interface Props {
   kicker: string;
@@ -32,10 +33,33 @@ interface Props {
 }
 
 const { kicker, badge, author, dates, label = "How we rank", mobileAd = true } = Astro.props;
+
+// Topic pages: Home > topic hub > page, and a link to the topic's main "best"
+// page with its keyword as the anchor, high in the page (data/topics.json).
+const topic = topicForPage(Astro.url.pathname);
+const crumbs = breadcrumbsFor(Astro.url.pathname);
+const here = Astro.url.pathname.endsWith("/") ? Astro.url.pathname : `${Astro.url.pathname}/`;
+const isMain = topic?.main === here;
 ---
 
 <header class="article-header bg-[#F6F7F9] border-b border-gray-200" data-article-header>
   <div class="max-w-3xl mx-auto px-4 pt-5 pb-6 md:pt-12 md:pb-10">
+    {crumbs && (
+      <nav aria-label="Breadcrumb" class="text-xs text-gray-500 mb-3">
+        <ol class="flex flex-wrap items-center gap-x-1.5 list-none p-0 m-0">
+          {crumbs.map((c, i) => (
+            <li class="m-0 flex items-center gap-x-1.5">
+              {i > 0 && <span aria-hidden="true" class="text-gray-300">&rsaquo;</span>}
+              {i < crumbs.length - 1 ? (
+                <a href={c.url} class="text-gray-500 hover:text-gray-900 no-underline">{c.name}</a>
+              ) : (
+                <span aria-current="page" class="text-gray-700">{c.name}</span>
+              )}
+            </li>
+          ))}
+        </ol>
+      </nav>
+    )}
     <p class="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] md:text-xs font-black uppercase tracking-widest m-0 mb-3">
       <span class="text-[#C93500]">{kicker}</span>
       {badge && (
@@ -53,6 +77,16 @@ const { kicker, badge, author, dates, label = "How we rank", mobileAd = true } =
     <p class="text-[1.0625rem] leading-relaxed text-gray-600 m-0 mb-5 md:text-xl md:mb-7">
       <slot />
     </p>
+
+    {topic && (
+      <p class="text-sm text-gray-600 m-0 mb-5" data-topic-link>
+        {isMain ? (
+          <>Part of our <a href={topic.hub} class="font-bold text-gray-900 underline decoration-gray-300 underline-offset-2">{topic.name.toLowerCase()}</a> guides: every page in this topic is listed at the end of this one.</>
+        ) : (
+          <>Part of our <a href={topic.hub} class="font-bold text-gray-900 underline decoration-gray-300 underline-offset-2">{topic.name.toLowerCase()}</a> guides. For our ranked picks, see the <a href={topic.main} class="font-bold text-gray-900 underline decoration-gray-300 underline-offset-2">{topic.mainAnchor}</a>.</>
+        )}
+      </p>
+    )}
 
     <div class="flex items-center gap-3 mb-5">
       <AuthorAvatar author={author.slug} size={40} />
