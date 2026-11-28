@@ -11,7 +11,6 @@
 // The headline and intro are slots (not props) so their words stay in the page
 // source, which is what the word-count gate reads.
 import AuthorAvatar from "./AuthorAvatar.astro";
-import AdUnit from "./AdUnit.astro";
 import type { Author } from "../data/authors";
 import type { PageDates } from "../data/dates";
 import { breadcrumbsFor, topicForPage } from "../lib/topics";
@@ -23,16 +22,11 @@ interface Props {
   dates: PageDates;
   /** Label on the methodology note: "How we rank" on roundups. */
   label?: string;
-  /**
-   * Show the top ad under the header on phones. The layout's top ad sits above
-   * the headline, which on a phone pushes the title off the first screen, so
-   * article pages hide it below md. Pages with a QuickPicks box already show
-   * that unit under the picks and pass false.
-   */
+  /** No longer used: the ad slots were removed. Kept so existing pages still compile. */
   mobileAd?: boolean;
 }
 
-const { kicker, badge, author, dates, label = "How we rank", mobileAd = true } = Astro.props;
+const { kicker, badge, author, dates, label = "How we rank" } = Astro.props;
 
 // Topic pages: Home > topic hub > page, and a link to the topic's main "best"
 // page with its keyword as the anchor, high in the page (data/topics.json).
@@ -124,18 +118,3 @@ const isMain = topic?.main === here;
   </div>
 </header>
 
-{mobileAd && (
-  <div class="article-top-ad md:hidden max-w-3xl mx-auto px-4 mt-6">
-    <AdUnit variant="top" />
-  </div>
-)}
-
-<style is:global>
-  /* On phones, the article header replaces the layout's top ad slot (see the
-     mobileAd prop). Desktop keeps the original placement. */
-  @media (max-width: 767px) {
-    body:has([data-article-header]) .top-ad {
-      display: none;
-    }
-  }
-</style>
