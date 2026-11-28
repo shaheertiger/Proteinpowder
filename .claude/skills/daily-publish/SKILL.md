@@ -91,6 +91,17 @@ Queries files; `bing/` holds the Bing Webmaster page, keyword and daily overview
 files). When a newer export lands, re-check the numbers below and update this
 section if the pattern has changed.
 
+### TITLE FREEZE (28 Nov 2026): no title or description changes on existing pages until Dec 12
+
+Freeze all other titles until Dec 12; compare Dec 6–12 against Nov 22–26 (about 264 impressions and 5 clicks a day).
+This overrides the "fix 1-2 titles a day" step (0b) and the low-click rewrites below until then:
+166 titles changed on Nov 28, and more changes would make that comparison unreadable.
+Only exception so far: /ascent-protein-powder-review/ and the six Nov 28 titles corrected
+for unsupported numbers or "no seal" claims (logged in `content/analytics/snippet-changes.md`).
+Lesson from the Ascent page: when Bing already shows the yes/no answer for a question
+query, keep the exact question in the title and promise what the answer box can't show;
+never put the answer itself in the title.
+
 ### READ FIRST (28 Nov 2026): copy what wins on the sister sites (cost/price + number-answer pages)
 
 The owner said on 28 Nov 2026 to apply what is proven to bring traffic on the other sites. Evidence (Bing API +
