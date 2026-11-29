@@ -83,6 +83,12 @@ const pillarGuides = new Set([
 // sitemap priority than the 0.5 default so crawlers reach them sooner. The daily
 // publishing run adds each new slug here (see .claude/skills/daily-publish).
 const priorityGuides = new Set([
+  // Bing Amazon-buyer pages (2026-11-29).
+  'premier-protein-shake-review',
+  'orgain-protein-shake-review',
+  'best-collagen-for-women',
+  'best-creatine-gummies',
+  'best-creatine-on-amazon',
   // Cost and number-answer pages, the format that wins on the sister sites (2026-11-28).
   'how-much-is-a-scoop-of-protein-powder',
   'how-much-protein-powder-per-day',
