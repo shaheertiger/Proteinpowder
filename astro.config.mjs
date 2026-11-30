@@ -84,6 +84,10 @@ const pillarGuides = new Set([
 // publishing run adds each new slug here (see .claude/skills/daily-publish).
 const priorityGuides = new Set([
   // Bing pages (2026-11-30).
+  'creatine-for-women',
+  'how-much-protein-do-women-need',
+  'menopause-supplements',
+  'weight-loss-supplements-for-women',
   'ensure-shakes-compared',
   'boost-drinks-compared',
   'kate-farms-review',
