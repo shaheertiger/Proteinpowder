@@ -84,6 +84,10 @@ const pillarGuides = new Set([
 // publishing run adds each new slug here (see .claude/skills/daily-publish).
 const priorityGuides = new Set([
   // Bing pages (2026-11-30).
+  'is-creatine-good-for-you',
+  'is-collagen-good-for-you',
+  'is-whey-protein-good-for-you',
+  'are-protein-shakes-good-for-you',
   'fairlife-protein-shake-review',
   'oikos-protein-shake-review',
   'costco-protein-shakes',
