@@ -84,6 +84,12 @@ const pillarGuides = new Set([
 // publishing run adds each new slug here (see .claude/skills/daily-publish).
 const priorityGuides = new Set([
   // Bing pages (2026-11-30).
+  'ensure-shakes-compared',
+  'boost-drinks-compared',
+  'kate-farms-review',
+  'carnation-breakfast-essentials-review',
+  'sarcopenia-and-protein',
+  'glucerna-shake-review',
   'is-creatine-good-for-you',
   'is-collagen-good-for-you',
   'is-whey-protein-good-for-you',
