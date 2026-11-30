@@ -83,7 +83,20 @@ const pillarGuides = new Set([
 // sitemap priority than the 0.5 default so crawlers reach them sooner. The daily
 // publishing run adds each new slug here (see .claude/skills/daily-publish).
 const priorityGuides = new Set([
-  // Bing question page (2026-11-30).
+  // Bing pages (2026-11-30).
+  'fairlife-protein-shake-review',
+  'oikos-protein-shake-review',
+  'costco-protein-shakes',
+  'ensure-max-protein-review',
+  'owyn-protein-shake-review',
+  'nurri-protein-shake-review',
+  'pure-genius-protein-review',
+  'thorne-creatine-review',
+  'is-native-creatine-legit',
+  'javvy-protein-coffee-review',
+  'what-is-whey-protein-made-of',
+  'protein-balls-with-protein-powder',
+  'protein-pudding-with-protein-powder',
   'does-ascent-whey-protein-contain-casein',
   // Bing Amazon-buyer pages (2026-11-29).
   'premier-protein-shake-review',
