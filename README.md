@@ -124,8 +124,10 @@ Check a deployed page with `npx @dualmark/cli verify https://www.best-proteinpow
 ## IndexNow
 
 The key is set in `site.config.mjs` and its key file is
-`public/fa19d991837f488e96681c6939b4f0dd.txt` (the older `0f4b3b05…` key file is kept so
-earlier verification keeps working). After every Vercel
+`public/0f4b3b0525e94b5f88755b89f9a69d52.txt`. The newer `fa19d991…` key was never accepted
+(IndexNow and Bing answered 403 `UserForbiddedToAccessSite` on every deploy until
+2026-11-30), so the config went back to the `0f4b3b05…` key that is verified; the `fa19d991…`
+file is kept only so nothing that references it 404s. After every Vercel
 **production** build, the `postbuild` hook submits every sitemap URL to IndexNow
 automatically (local and preview builds are skipped). To submit by hand:
 
