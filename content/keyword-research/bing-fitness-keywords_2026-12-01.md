@@ -48,13 +48,36 @@ Powder: Bing and Google rank by topical relevance, and gear pages would sit outs
 existing cluster. Treat gear as an owner decision (a gear section, or a sister site), not
 a daily slot.
 
+## Owner decision (2026-12-01): expensive items with high volume
+
+The owner asked for costly items with high-volume keywords, so gear wins over $20-50
+supplements (a $400 walking pad earns far more commission per click). `GetKeywordStats`,
+Bing impressions over the last 4 weeks:
+
+| Item | Head term | "best ..." | Amazon-named | Typical price |
+|---|---:|---:|---:|---|
+| Walking pad | 5,800 | 282 | 161 | $200-700 |
+| Treadmill | 4,330 | 101 (for home 57) | 50 | $500-2,500 |
+| Vibration plate | 2,791 | 79 | | $100-1,500 |
+| Massage gun / Theragun | 2,324 / 2,620 | 245 | 204 | $100-600 |
+| Exercise bike / Peloton bike | 1,476 / 2,036 | 123 (recumbent 86) | | $300-2,000 |
+| Adjustable dumbbells | 1,451 | 296 | | $150-800 |
+| Elliptical machine | 1,426 | 0 | | $300-1,500 |
+| Rowing machine | 1,010 | 8 | | $300-1,500 |
+| Home gym / squat rack | 702 / 613 | 86 / 0 | | $300-3,000 |
+| Compression boots | 389 | | | $300-800 |
+| Stair climber machine | 323 | 0 | | $200-3,000 |
+
+No Bing data: best incline treadmill, best power rack, best air bike, best spin bike, best
+cold plunge, best sauna blanket, best barbell.
+
 ## Written 2026-12-01 (Amazon guides, the `best-creatine-on-amazon` pattern)
 
-`best-electrolyte-powder`, `best-magnesium-glycinate`, `best-pre-workout`,
-`best-joint-supplements`, `best-l-glutamine-powder`. Judge them on Bing impressions on or
-after 15 Dec (rule P5).
+`best-walking-pad`, `best-treadmill-for-home`, `best-massage-gun`, `best-vibration-plate`,
+`best-adjustable-dumbbells`, `best-exercise-bike`. The supplement guides above were dropped
+for these. Judge them on Bing impressions on or after 15 Dec (rule P5).
 
-## Next in these clusters
+## Next
 
-LMNT review (1,047), Bucked Up pre-workout review (627), David protein bars review (701),
-AG1 review (4,833), then "electrolytes vs <brand>" and "magnesium glycinate vs citrate".
+Elliptical, rowing machine, home gym / squat rack, compression boots, stair climber;
+brand pages for Theragun, Peloton and WalkingPad; "walking pad vs treadmill".
