@@ -83,6 +83,17 @@ const pillarGuides = new Set([
 // sitemap priority than the 0.5 default so crawlers reach them sooner. The daily
 // publishing run adds each new slug here (see .claude/skills/daily-publish).
 const priorityGuides = new Set([
+  // Fitness equipment guides (2026-12-01).
+  'best-walking-pad',
+  'best-treadmill-for-home',
+  'best-exercise-bike',
+  'best-elliptical-machine',
+  'best-rowing-machine',
+  'best-adjustable-dumbbells',
+  'best-home-gym',
+  'best-vibration-plate',
+  'best-massage-gun',
+  'best-compression-boots',
   // Bing pages (2026-11-30).
   'creatine-for-women',
   'how-much-protein-do-women-need',
