@@ -1,0 +1,52 @@
+---
+// Bottom-of-page topic navigation, added by the layout to every page that is in
+// a topic (data/topics.json):
+//   - "Everything Else About {Topic}": every other page in the topic, by type.
+//     On a topic's main page this is the full list of the topic.
+//   - "Related Guides": 4–8 guides from neighbouring topics.
+import { groupedPages, relatedGuides, type Topic } from "../lib/topics";
+
+interface Props {
+  topic: Topic;
+  current: string;
+}
+
+const { topic, current } = Astro.props;
+const groups = groupedPages(topic, current);
+const related = relatedGuides(topic, current);
+---
+
+<section class="topic-links not-prose max-w-3xl mx-auto px-4 pb-12" aria-labelledby="topic-everything">
+  <div class="border-t border-gray-200 pt-10">
+    <h2 id="topic-everything" class="text-2xl font-black text-gray-900 mb-2">Everything Else About {topic.name}</h2>
+    <p class="text-sm text-gray-500 mb-6">
+      Every guide in this topic. See them all on one page in our
+      <a href={topic.hub} class="font-bold text-gray-900 underline decoration-gray-300 underline-offset-2">{topic.name.toLowerCase()} hub</a>.
+    </p>
+    {groups.map((group) => (
+      <div class="mb-6">
+        <h3 class="text-xs font-black uppercase tracking-widest text-[#C93500] mb-3">{group.label}</h3>
+        <ul class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 list-none p-0 m-0">
+          {group.pages.map((p) => (
+            <li class="m-0">
+              <a href={p.url} class="text-sm font-semibold text-gray-800 hover:text-[#1E90FF] no-underline">{p.label}</a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))}
+  </div>
+
+  {related.length >= 4 && (
+    <div class="mt-10">
+      <h2 class="text-2xl font-black text-gray-900 mb-6">Related Guides</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        {related.map((p) => (
+          <a href={p.url} class="bg-white border border-gray-200 rounded-2xl px-5 py-4 no-underline hover:shadow-md transition-shadow group">
+            <span class="text-gray-900 font-bold text-sm group-hover:text-[#1E90FF] transition-colors">{p.label}</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  )}
+</section>

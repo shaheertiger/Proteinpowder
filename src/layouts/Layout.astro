@@ -2,11 +2,12 @@
 import SEO from "../components/SEO.astro";
 import MobileNav from "../components/MobileNav";
 import Analytics from "@vercel/analytics/astro";
-import AdUnit from "../components/AdUnit.astro";
 import { ADSENSE_CLIENT, GA_MEASUREMENT_ID, SITE_NAME } from "../data/site";
 import { NAV_GROUPS } from "../data/nav";
 import "../styles/global.css";
 import { toMarkdownPath } from "@dualmark/core";
+import TopicLinks from "../components/TopicLinks.astro";
+import { breadcrumbsFor, topicForPage } from "../lib/topics";
 
 interface Props {
   title?: string;
@@ -39,6 +40,44 @@ const {
 // Every indexable page has a Markdown twin for AI agents (/slug.md), written at
 // build time by src/integrations/markdown-twins.mjs.
 const markdownTwin = noindex ? null : toMarkdownPath(Astro.url.pathname);
+
+// Topic pages (data/topics.json) get Home > topic hub > page breadcrumbs, in
+// the JSON-LD as well as on screen (ArticleHeader), plus the topic link blocks
+// under the article. The page's own BreadcrumbList is rewritten in place, or
+// added if the page has none.
+const topic = topicForPage(Astro.url.pathname);
+const crumbs = breadcrumbsFor(Astro.url.pathname);
+const siteBase = (Astro.site?.toString() ?? "").replace(/\/$/, "");
+const breadcrumbItems = crumbs?.map((c, i) => ({
+  "@type": "ListItem",
+  position: i + 1,
+  name: c.name,
+  item: `${siteBase}${c.url}`,
+}));
+function withTopicBreadcrumbs(ld: unknown): { value: unknown; found: boolean } {
+  let found = false;
+  const walk = (node: unknown): unknown => {
+    if (Array.isArray(node)) return node.map(walk);
+    if (node && typeof node === "object") {
+      const obj = node as Record<string, unknown>;
+      if (obj["@type"] === "BreadcrumbList") {
+        found = true;
+        return { ...obj, itemListElement: breadcrumbItems };
+      }
+      return Object.fromEntries(Object.entries(obj).map(([k, v]) => [k, walk(v)]));
+    }
+    return node;
+  };
+  return { value: walk(ld), found };
+}
+let pageJsonLd = jsonLd;
+if (breadcrumbItems) {
+  const { value, found } = withTopicBreadcrumbs(jsonLd ?? []);
+  const list = (Array.isArray(value) ? value : [value]) as Record<string, unknown>[];
+  pageJsonLd = found
+    ? (value as typeof jsonLd)
+    : [...list, { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: breadcrumbItems }];
+}
 ---
 
 <!doctype html>
@@ -78,7 +117,7 @@ const markdownTwin = noindex ? null : toMarkdownPath(Astro.url.pathname);
       ogImage={ogImage}
       ogType={ogType}
       article={article}
-      jsonLd={jsonLd}
+      jsonLd={pageJsonLd}
       noindex={noindex}
     />
   </head>
@@ -184,13 +223,8 @@ const markdownTwin = noindex ? null : toMarkdownPath(Astro.url.pathname);
 
       <!-- Main Content -->
       <main class="flex-grow">
-        <div class="top-ad max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 my-6">
-          <AdUnit variant="top" />
-        </div>
         <slot />
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 my-8">
-          <AdUnit variant="display" />
-        </div>
+        {topic && <TopicLinks topic={topic} current={Astro.url.pathname} />}
       </main>
 
       <!-- Mobile Sticky CTA -->
@@ -221,11 +255,6 @@ const markdownTwin = noindex ? null : toMarkdownPath(Astro.url.pathname);
           </div>
         )
       }
-
-      <!-- Ad Unit -->
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 my-8">
-        <AdUnit />
-      </div>
 
       <!-- Footer -->
       <footer
