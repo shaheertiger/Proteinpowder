@@ -25,6 +25,41 @@ const IS_VERCEL_PRODUCTION = process.env.VERCEL === '1' && process.env.VERCEL_EN
 // deploy that ran before the postbuild hook existed (or that never happened).
 const LIVE = !AUTO && process.argv.includes('--live');
 
+// `npm run indexnow -- --urls-file <file>` submits only the paths/URLs listed in the
+// file (one per line), e.g. a one-off list of removed URLs. `--dry-run` lists what
+// would be submitted and submits nothing.
+const FILE_IDX = process.argv.indexOf('--urls-file');
+const URLS_FILE = FILE_IDX > -1 ? process.argv[FILE_IDX + 1] : null;
+const DRY = process.argv.includes('--dry-run');
+
+// Removed URLs (Dec 3, 2026: Bing Webmaster asked to "Notify IndexNow of dead links").
+// Bing keeps recrawling URLs that now 301/404 until it is told, and they are never in
+// the sitemap. So an auto (production) run also submits the URLs this deploy removes:
+// every URL in the LIVE sitemap (still the previous deployment while this build runs)
+// that the new dist/ sitemap dropped, and every concrete vercel.json redirect source
+// that still answers 200 live (a redirect this deploy adds).
+async function removedByThisDeploy(built) {
+  const removed = new Set();
+  try {
+    const fresh = new Set(built);
+    for (const u of await extractUrlsFromLiveSitemaps()) if (!fresh.has(u)) removed.add(u);
+    const vercel = JSON.parse(await readFile(join(process.cwd(), 'vercel.json'), 'utf8'));
+    const sources = (vercel.redirects || [])
+      .filter((r) => !r.has && /^\/[^:*()]*$/.test(r.source))
+      .map((r) => SITE + r.source)
+      .filter((u) => !fresh.has(u));
+    for (let i = 0; i < sources.length; i += 20) {
+      await Promise.all(sources.slice(i, i + 20).map(async (u) => {
+        const r = await fetch(u, { method: 'HEAD', redirect: 'manual' }).catch(() => null);
+        if (r && r.status === 200) removed.add(u);
+      }));
+    }
+  } catch (err) {
+    console.log(`[indexnow] Could not work out removed URLs (${err.message}); submitting the sitemap only`);
+  }
+  return [...removed];
+}
+
 if (AUTO && !IS_VERCEL_PRODUCTION) {
   console.log(`[indexnow] Skipping auto-submit (VERCEL=${process.env.VERCEL}, VERCEL_ENV=${process.env.VERCEL_ENV})`);
   process.exit(0);
@@ -79,14 +114,32 @@ async function submit(urlList) {
 }
 
 try {
-  const urls = LIVE ? await extractUrlsFromLiveSitemaps() : await extractUrlsFromSitemaps();
+  let urls;
+  if (URLS_FILE) {
+    urls = [...new Set((await readFile(URLS_FILE, 'utf8')).split('\n').map((l) => l.trim())
+      .filter((l) => l.startsWith('/') || l.startsWith(SITE)).map((l) => (l.startsWith('/') ? SITE + l : l)))];
+    if (urls.length > 10000) throw new Error(`${urls.length} URLs: IndexNow takes at most 10,000 per request`);
+  } else {
+    urls = LIVE ? await extractUrlsFromLiveSitemaps() : await extractUrlsFromSitemaps();
+  }
   if (urls.length === 0) {
     throw new Error(
       LIVE ? `No URLs found in ${SITE}/sitemap-index.xml.` : 'No URLs found. Run `astro build` first.'
     );
   }
 
-  console.log(`[indexnow] Submitting ${urls.length} URLs from the ${LIVE ? 'live' : 'built'} sitemap to ${ENDPOINT}`);
+  if (AUTO && urls.length) {
+    const removed = await removedByThisDeploy(urls);
+    if (removed.length) console.log(`[indexnow] + ${removed.length} URL(s) removed by this deploy`);
+    urls.push(...removed);
+  }
+  const from = URLS_FILE ? URLS_FILE : `the ${LIVE ? 'live' : 'built'} sitemap`;
+  if (DRY) {
+    console.log(`[indexnow] Dry run: ${urls.length} URLs from ${from}`);
+    for (const u of urls) console.log(`  ${u}`);
+    process.exit(0);
+  }
+  console.log(`[indexnow] Submitting ${urls.length} URLs from ${from} to ${ENDPOINT}`);
   const { status, text } = await submit(urls);
   console.log(`[indexnow] Response ${status}${text ? `: ${text}` : ''}`);
   if (status >= 400) throw new Error(`IndexNow returned ${status}`);
