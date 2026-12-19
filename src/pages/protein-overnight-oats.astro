@@ -1,0 +1,609 @@
+---
+import Layout from "../layouts/Layout.astro";
+import ArticleHeader from "../components/ArticleHeader.astro";
+import TableOfContents from "../components/TableOfContents.astro";
+import MoreInCategory from "../components/MoreInCategory.astro";
+import AuthorBio from "../components/AuthorBio.astro";
+import { AUTHORS, DEFAULT_AUTHOR, authorSchema } from "../data/authors";
+import { SITE_NAME, SITE_URL } from "../data/site";
+import { pageDates } from "../data/dates";
+
+const moreInCategory = [
+  { "title": "Best Casein Protein Powder", "url": "/best-casein-protein-powder/" },
+  { "title": "How to Make Protein Ice Cream", "url": "/how-to-make-protein-ice-cream/" },
+  { "title": "Protein Cookies Recipe", "url": "/protein-cookies-recipe/" },
+  { "title": "Best Micellar Casein Protein Powder", "url": "/best-micellar-casein-protein-powder/" },
+  { "title": "Casein Protein Price", "url": "/casein-protein-price/" },
+  { "title": "What Is Casein Protein?", "url": "/what-is-casein-protein/" },
+  { "title": "Best Protein Powder Before Bed", "url": "/best-protein-powder-before-bed/" },
+  { "title": "Casein vs Whey Protein Powder", "url": "/casein-vs-whey-protein-powder/" }
+];
+const author = AUTHORS[DEFAULT_AUTHOR];
+const dates = pageDates(Astro.url.pathname, { published: "2026-12-19", modified: "2026-12-19" });
+const title = "Protein Overnight Oats: 38 g a Jar for $2.38 (2026 Recipe)";
+const description =
+  "Stir 1 scoop of casein into ½ cup of oats, ¾ cup of milk and 1 Tbsp of chia, chill overnight: about 38 g of protein for $2.38-$3.11 a jar (Dec 19, 2026).";
+
+// Prices checked December 19, 2026 on each brand's own store (Shopify product data), one-time price.
+// Servings and grams of protein per scoop from each product's label (as listed on the casein price guide).
+// Oats: Anthony's Organic Old Fashioned Rolled Oats, 3 lb (1,361 g) $20.19, anthonysgoods.com = $0.59 for ½ cup (40 g).
+// Chia: Nutiva Organic Black Chia Seeds, 12 oz (340 g) $8.99, nutiva.com = $0.32 for 1 Tbsp (12 g).
+// Milk: BLS average price, whole milk, US city average, November 2026 ($4.187/gal) = $0.20 for ¾ cup, 6 g protein.
+// Protein: oats 13.15 g/100 g (USDA FDC 173904) = 5.3 g; chia 16.54 g/100 g (USDA FDC 170554) = 2.0 g; milk 8 g/cup.
+// Jar = 1 scoop + extras ($1.11, 13.2 g). Cost per 25 g = jar cost / jar protein x 25.
+const POWDERS = [
+  { name: "BulkSupplements Casein, unflavored, 1 kg", source: "bulksupplements.com", price: "$41.97", servings: 33, protein: 25, scoop: "$1.27", per25: "$1.27", jar: "$2.38", jarProtein: 38, jar25: "$1.55", note: "Unflavored; add cinnamon, vanilla, sweetener" },
+  { name: "Naked Casein, unflavored, 5 lb", source: "nakednutrition.com", price: "$109.99", servings: 76, protein: 26, scoop: "$1.45", per25: "$1.39", jar: "$2.55", jarProtein: 39, jar25: "$1.63", note: "One ingredient: micellar casein" },
+  { name: "PEScience Select (whey + casein), 55 servings", source: "pescience.com", price: "$89.99", servings: 55, protein: 24, scoop: "$1.64", per25: "$1.70", jar: "$2.74", jarProtein: 37, jar25: "$1.84", note: "Blend; already flavored and sweetened" },
+  { name: "Naked Casein, unflavored, 2 lb", source: "nakednutrition.com", price: "$49.99", servings: 30, protein: 26, scoop: "$1.67", per25: "$1.60", jar: "$2.77", jarProtein: 39, jar25: "$1.77", note: "Smaller bag of the same powder" },
+  { name: "Naked Casein, Chocolate, 5 lb", source: "nakednutrition.com", price: "$109.99", servings: 60, protein: 27, scoop: "$1.83", per25: "$1.70", jar: "$2.94", jarProtein: 40, jar25: "$1.83", note: "Cocoa and coconut sugar" },
+  { name: "PEScience Select (whey + casein), 27 servings", source: "pescience.com", price: "$49.99", servings: 27, protein: 24, scoop: "$1.85", per25: "$1.93", jar: "$2.96", jarProtein: 37, jar25: "$1.99", note: "Same blend, smaller tub" },
+  { name: "Transparent Labs Grass-Fed Casein, 30 servings", source: "transparentlabs.com", price: "$59.99", servings: 30, protein: 25, scoop: "$2.00", per25: "$2.00", jar: "$3.11", jarProtein: 38, jar25: "$2.03", note: "Chocolate or Vanilla; stevia" },
+];
+
+const FAQS = [
+  {
+    q: "protein overnight oats",
+    a: "Protein overnight oats are rolled oats soaked overnight in milk with a scoop of protein powder stirred in. A jar made with ½ cup of oats, ¾ cup of milk, 1 tablespoon of chia seeds and one scoop of casein has about 38 g of protein, against roughly 11 g for the same jar without the scoop. With the powders and prices on this page (December 19, 2026) a jar cost $2.38-$3.11.",
+  },
+  {
+    q: "overnight oats with protein powder",
+    a: "Whisk the protein powder into the milk first until it is smooth, then stir in the oats and chia, seal the jar and refrigerate it for at least 6 hours. Use casein or a whey-casein blend if you can: casein thickens as it sits and makes a creamy, spoonable jar. Whey works too, but it stays thinner, so cut the milk back by 2-3 tablespoons or add Greek yogurt.",
+  },
+  {
+    q: "high protein overnight oats",
+    a: "To push overnight oats past 40 g of protein, use one full scoop of casein (24-27 g), swap regular milk for an ultra-filtered milk such as fairlife (13 g a cup on its label, against 8 g for regular milk), and replace part of the milk with plain Greek yogurt. Each swap adds protein without making the jar much bigger.",
+  },
+  {
+    q: "protein overnight oats recipe",
+    a: "The base protein overnight oats recipe: ½ cup (40 g) of old-fashioned rolled oats, ¾ cup of milk, 1 scoop of casein or a whey-casein blend, 1 tablespoon of chia seeds, a pinch of salt and cinnamon or vanilla to taste. Whisk the powder into the milk, stir in the rest, refrigerate overnight, and loosen with a splash of milk in the morning if it is too thick.",
+  },
+  {
+    q: "protein oats",
+    a: "Protein oats means oatmeal with extra protein added, hot or cold. For hot oats, stir the protein powder in after cooking and once the bowl has cooled for a minute, or it can clump. For cold, overnight oats are the easiest version because the powder dissolves into the milk before the oats go in. Some brands sell ready-mixed protein oats; Naked Oats lists 20 g of protein a serving and was $29.99 a bag on nakednutrition.com on December 19, 2026.",
+  },
+  {
+    q: "protein oatmeal",
+    a: "Protein oatmeal is cooked oatmeal with protein powder, egg whites, Greek yogurt or milk added to raise the protein. Half a cup of dry oats has about 5 g of protein on its own (USDA). Adding one scoop of powder after cooking takes a bowl to roughly 30 g. Our best protein powder for oatmeal guide covers which powders stay smooth in a hot bowl.",
+  },
+  {
+    q: "overnight oats",
+    a: "Overnight oats are raw rolled oats soaked in a liquid, usually milk or yogurt, in the fridge for 6-12 hours so they soften without cooking. The standard ratio is about 1 part oats to 1-1½ parts liquid. They keep for up to about 4 days in a sealed jar in the fridge; add fresh fruit on the day you eat them.",
+  },
+  {
+    q: "overnight oats recipe",
+    a: "A simple overnight oats recipe is ½ cup of old-fashioned oats, ½-¾ cup of milk, 1 tablespoon of chia seeds, a pinch of salt and a sweetener, stirred together in a jar and refrigerated overnight. For a protein version, whisk a scoop of protein powder into the milk first and use the full ¾ cup.",
+  },
+  {
+    q: "how to make overnight oats",
+    a: "Put ½ cup of old-fashioned rolled oats in a jar, add about ¾ cup of milk and a tablespoon of chia seeds, stir well so no dry oats are stuck at the bottom, cover and refrigerate for at least 6 hours. Stir again in the morning and add fruit, nut butter or a splash of milk. Use old-fashioned oats: quick oats turn mushy and steel-cut oats stay too hard.",
+  },
+  {
+    q: "overnight oats with greek yogurt",
+    a: "Replace about a third to a half of the milk with plain Greek yogurt for a thicker, tangier jar with more protein. Greek yogurt is strained, so it has more protein per cup than regular yogurt; check your tub's label for the exact grams. With yogurt in the jar you can use less protein powder, or keep the full scoop for a very high-protein breakfast.",
+  },
+  {
+    q: "are overnight oats healthy",
+    a: "Overnight oats are a reasonable breakfast for most people: oats bring fiber, including the beta-glucan that the FDA allows a heart-health claim for, and the jar is easy to control. Whether a given jar is healthy depends on what goes in it. Sweetened yogurts, syrups and large spoons of nut butter add sugar and calories fast, so measure them. Adding protein powder makes the jar more filling for its calories.",
+  },
+  {
+    q: "overnight oats calories",
+    a: "A protein overnight oats jar with ½ cup of oats (about 150 calories, USDA), ¾ cup of whole milk (about 110), 1 tablespoon of chia (about 60) and one scoop of casein (about 110-130 on most labels) comes to roughly 430-450 calories with about 38 g of protein. Skim milk or unsweetened almond milk cuts 40-80 calories; fruit and nut butter add more.",
+  },
+];
+
+const schema = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
+        { "@type": "ListItem", position: 2, name: "Casein and Before-Bed Protein", item: `${SITE_URL}/casein-protein-powder/` },
+        { "@type": "ListItem", position: 3, name: "Protein Overnight Oats", item: `${SITE_URL}/protein-overnight-oats/` },
+      ],
+    },
+    {
+      "@type": "HowTo",
+      name: "How to Make Protein Overnight Oats",
+      totalTime: "PT6H5M",
+      estimatedCost: { "@type": "MonetaryAmount", currency: "USD", value: "2.38" },
+      supply: [
+        { "@type": "HowToSupply", name: "½ cup (40 g) old-fashioned rolled oats" },
+        { "@type": "HowToSupply", name: "¾ cup milk" },
+        { "@type": "HowToSupply", name: "1 scoop casein or whey-casein protein powder" },
+        { "@type": "HowToSupply", name: "1 tablespoon chia seeds" },
+        { "@type": "HowToSupply", name: "Pinch of salt; cinnamon, vanilla or sweetener to taste" },
+      ],
+      tool: [
+        { "@type": "HowToTool", name: "A 12-16 oz jar or container with a lid" },
+        { "@type": "HowToTool", name: "A fork, small whisk or shaker bottle" },
+      ],
+      step: [
+        { "@type": "HowToStep", name: "Mix the powder into the milk", text: "Whisk or shake 1 scoop of protein powder into ¾ cup of milk until there are no dry lumps." },
+        { "@type": "HowToStep", name: "Add oats and chia", text: "Pour the protein milk into a jar with ½ cup of rolled oats, 1 tablespoon of chia seeds and a pinch of salt, and stir well." },
+        { "@type": "HowToStep", name: "Chill", text: "Seal the jar and refrigerate for at least 6 hours, or overnight." },
+        { "@type": "HowToStep", name: "Stir and top", text: "Stir in the morning, loosen with a splash of milk if it is too thick, and add fruit or nut butter." },
+      ],
+    },
+    {
+      "@type": "FAQPage",
+      mainEntity: FAQS.map((f) => ({
+        "@type": "Question",
+        name: f.q,
+        acceptedAnswer: { "@type": "Answer", text: f.a },
+      })),
+    },
+    {
+      "@type": "Article",
+      headline: title,
+      author: authorSchema(),
+      datePublished: dates.published,
+      dateModified: dates.modified,
+      publisher: { "@type": "Organization", name: SITE_NAME, url: SITE_URL },
+    },
+  ],
+};
+---
+
+<Layout
+  title={title}
+  description={description}
+  ogType="article"
+  article={{
+    publishedTime: dates.published,
+    modifiedTime: dates.modified,
+    author: author.name,
+    section: "Casein and Before-Bed Protein",
+    tags: [
+      "protein overnight oats",
+      "overnight oats with protein powder",
+      "high protein overnight oats",
+      "protein overnight oats recipe",
+      "casein overnight oats"
+    ],
+  }}
+  jsonLd={schema}
+>
+  <article class="relative overflow-hidden">
+    <ArticleHeader kicker={"How-To"} badge={"Updated December 2026"} author={author} dates={dates} label="How we checked" mobileAd={false}>
+      <Fragment slot="title">Protein Overnight Oats</Fragment>
+      How to make overnight oats with protein powder: the ratio that works, why casein makes a creamier jar than whey, five flavor bases, how to get past 40 g of protein, and what a jar costs with seven real powders.
+    </ArticleHeader>
+
+    <TableOfContents>
+      <a href="#short-answer">The Short Answer</a>
+      <a href="#one-number">The One Number That Matters</a>
+      <a href="#why-casein">Why Casein Works Best</a>
+      <a href="#recipe">The Base Recipe, Step by Step</a>
+      <a href="#ratios">Ratios by Powder Type</a>
+      <a href="#flavors">Five Flavor Bases</a>
+      <a href="#more-protein">How to Get Past 40 g</a>
+      <a href="#storage">Storage, Timing and Before Bed</a>
+      <a href="#cost">Cost per Jar</a>
+      <a href="#mistakes">Common Mistakes</a>
+      <a href="#faq">FAQ</a>
+    </TableOfContents>
+
+    <div class="max-w-3xl mx-auto px-4 pb-16 lg:pb-24">
+      <div class="prose prose-lg prose-blue max-w-none text-gray-700 leading-relaxed">
+        <p class="lede">
+          To make protein overnight oats, whisk 1 scoop of protein powder into ¾ cup of milk, stir in ½ cup of rolled oats and 1 tablespoon of chia seeds, and refrigerate the jar for at least 6 hours. That jar has about 38 g of protein, more than three times the roughly 11 g of the same jar without the scoop, and with the seven powders we priced on December 19, 2026 it cost $2.38-$3.11. The thing most people get wrong is the order: stir the powder into the milk first, or it clumps around the oats and never dissolves.
+        </p>
+
+        <p class="text-sm text-gray-500 border-l-4 border-gray-200 pl-4">
+          How we checked: on December 19, 2026 we read the current one-time prices of seven casein and whey-casein powders on each brand's own store, plus the prices of rolled oats and chia seeds on the brands' own stores. Milk is the Bureau of Labor Statistics US average price for November 2026. Protein for oats and chia comes from USDA FoodData Central, and for each powder from its label. The method is the standard overnight oats method; we did not run a taste panel or a lab test, and we do not claim one powder "tested" better than another. This page links to retailers and we may earn a commission, which never changes what we say.
+        </p>
+
+        <div id="short-answer" class="scroll-mt-24">
+          <h2 class="text-3xl font-black text-gray-900 mt-16 mb-6">
+            1. The Short Answer: Powder Into Milk, Then Oats, Then 6 Hours
+          </h2>
+
+          <p>
+            Overnight oats are raw rolled oats that soften in a cold liquid instead of on the stove. Add a scoop of protein powder and the same jar becomes a high-protein breakfast you make the night before and eat straight from the fridge. The recipe barely changes from the classic one; you only need to mix the powder into the liquid before the oats go in, and give the jar a little more liquid because the powder soaks some of it up.
+          </p>
+
+          <p>
+            The powder you pick decides the texture. Casein, the slow-digesting protein that makes up about 80% of the protein in cow's milk, thickens as it sits and turns the jar creamy, almost like a pudding. Whey, the fast protein in most shakes, stays thin and can make the jar watery or slightly gritty. A whey-casein blend lands in the middle. If you are buying a tub mostly for oats, buy a <a href="/best-casein-protein-powder/">casein protein powder</a> or a blend.
+          </p>
+
+          <div class="overflow-hidden border border-gray-200 rounded-2xl my-8">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left">
+                <thead class="bg-gray-50 border-b border-gray-200">
+                  <tr>
+                    <th class="px-4 py-4 font-bold text-gray-600 text-sm">Protein overnight oats at a glance</th>
+                    <th class="px-4 py-4 font-bold text-gray-600 text-sm">Answer</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="bg-white border-b border-gray-100"><td class="px-4 py-3 font-bold text-gray-900">Base jar</td><td class="px-4 py-3">½ cup (40 g) rolled oats, ¾ cup milk, 1 scoop powder, 1 Tbsp chia, pinch of salt</td></tr>
+                  <tr class="bg-gray-50 border-b border-gray-100"><td class="px-4 py-3 font-bold text-gray-900">Best powder</td><td class="px-4 py-3">Micellar casein or a whey-casein blend</td></tr>
+                  <tr class="bg-white border-b border-gray-100"><td class="px-4 py-3 font-bold text-gray-900">Protein per jar</td><td class="px-4 py-3">About 37-40 g (24-27 g from the scoop, 13 g from oats, milk and chia)</td></tr>
+                  <tr class="bg-gray-50 border-b border-gray-100"><td class="px-4 py-3 font-bold text-gray-900">Same jar without powder</td><td class="px-4 py-3">About 11 g (oats 5.3 g, ¾ cup milk 6 g; chia adds 2 g)</td></tr>
+                  <tr class="bg-white border-b border-gray-100"><td class="px-4 py-3 font-bold text-gray-900">Chill time</td><td class="px-4 py-3">At least 6 hours; up to about 4 days in a sealed jar</td></tr>
+                  <tr class="bg-gray-50 border-b border-gray-100"><td class="px-4 py-3 font-bold text-gray-900">Cost per jar (Dec 19, 2026)</td><td class="px-4 py-3">$2.38-$3.11 with the 7 powders below</td></tr>
+                  <tr class="bg-white border-b border-gray-100"><td class="px-4 py-3 font-bold text-gray-900">Calories</td><td class="px-4 py-3">Roughly 430-450 with whole milk, before toppings</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div id="one-number" class="scroll-mt-24">
+          <h2 class="text-3xl font-black text-gray-900 mt-16 mb-6">
+            2. The One Number That Matters: 1 Scoop Adds About 25 g for About $1.45
+          </h2>
+
+          <p>
+            A plain jar of overnight oats made with milk is a decent breakfast, but it is not a high-protein one. Half a cup of dry rolled oats has about 5.3 g of protein (USDA FoodData Central lists 13.15 g per 100 g), and ¾ cup of milk adds about 6 g. One scoop of casein adds another 24-27 g, which more than triples the jar. With the cheapest powder we priced (BulkSupplements Casein, $41.97 for 1 kg) that scoop cost $1.27; with a mid-priced tub such as Naked Casein's 5 lb bag it was $1.45.
+          </p>
+
+          <p>
+            That makes the scoop the cheapest way to raise the protein in this breakfast. Two eggs on the side would add about 12 g; a cup of Greek yogurt more, but at a higher cost per gram at most stores. If you want to see how these casein tubs compare on price alone, our <a href="/casein-protein-price/">casein protein price</a> guide ranks every tub by cost per 25 g of protein.
+          </p>
+        </div>
+
+        <div id="why-casein" class="scroll-mt-24">
+          <h2 class="text-3xl font-black text-gray-900 mt-16 mb-6">
+            3. Why Casein Makes Better Overnight Oats Than Whey
+          </h2>
+
+          <p>
+            Overnight oats work because oats slowly absorb liquid in the cold. The problem with adding protein powder is that it competes for the same liquid, and different proteins behave very differently when they sit in milk for hours.
+          </p>
+
+          <p>
+            Casein sits in milk as tiny clusters called micelles, and casein powder soaks up liquid and thickens it. That is the same reason a casein shake comes out like a milkshake and why casein makes a creamy <a href="/how-to-make-protein-ice-cream/">protein ice cream</a>. In a jar of oats, it turns the leftover liquid into a smooth, thick sauce around the oats instead of a watery puddle. Whey dissolves thin and stays thin, so a whey jar can look separated in the morning, with a layer of liquid on top. Our <a href="/what-is-casein-protein/">what is casein protein</a> page explains micelles in more detail, and the <a href="/casein-vs-whey-protein-powder/">casein vs whey</a> comparison covers the rest of the differences.
+          </p>
+
+          <h3>Which powders work</h3>
+
+          <ul>
+            <li><strong>Micellar casein</strong> (Naked Casein, BulkSupplements Casein, Transparent Labs Casein): the creamiest jar. It thickens a lot, so use the full ¾ cup of milk, or a little more.</li>
+            <li><strong>Whey-casein blends</strong> (PEScience Select and similar): nearly as creamy, and still a good shake powder, so one tub does breakfast and the gym.</li>
+            <li><strong>Whey concentrate or isolate</strong>: works, but use about 2-3 tablespoons less milk, or swap some milk for Greek yogurt, so the jar is not thin.</li>
+            <li><strong>Plant protein</strong> (pea, soy or blends): thickens like casein, sometimes more. Many taste earthy, so a chocolate or cinnamon flavor hides it better than vanilla.</li>
+            <li><strong>Clear whey and collagen</strong>: not made for milk. Clear whey is designed to be mixed with water, and collagen adds protein but no thickness.</li>
+          </ul>
+
+          <p>
+            Our <a href="/best-protein-powder-for-oatmeal/">best protein powder for oatmeal</a> guide ranks powders for hot oatmeal as well, where heat matters more than thickness. For a shortlist of the creamiest casein specifically, see the <a href="/best-micellar-casein-protein-powder/">best micellar casein protein powder</a> picks.
+          </p>
+        </div>
+
+        <div id="recipe" class="scroll-mt-24">
+          <h2 class="text-3xl font-black text-gray-900 mt-16 mb-6">
+            4. The Base Protein Overnight Oats Recipe, Step by Step
+          </h2>
+
+          <p>
+            This is one jar. Multiply it by five on Sunday night and breakfast is done for the work week.
+          </p>
+
+          <ol>
+            <li><strong>Mix the powder into the milk first.</strong> Put ¾ cup of milk and 1 scoop of protein powder in a shaker bottle, or in the jar with a fork or small whisk, and mix until no dry powder is left. Casein can take 30-60 seconds of shaking. This step is what keeps the jar from clumping.</li>
+            <li><strong>Add the oats, chia and salt.</strong> Stir in ½ cup (40 g) of old-fashioned rolled oats, 1 tablespoon of chia seeds and a pinch of salt. Add cinnamon, vanilla extract or a sweetener now if your powder is unflavored.</li>
+            <li><strong>Scrape the bottom.</strong> Stir once more and run a spoon around the bottom of the jar so no dry oats are stuck there.</li>
+            <li><strong>Seal and chill for 6 hours or more.</strong> Put the lid on and refrigerate overnight. Six hours softens the oats; 8-12 hours gives the creamiest jar.</li>
+            <li><strong>Stir and loosen.</strong> In the morning, stir. If the casein has made it too thick to scoop, add 2-3 tablespoons of milk and stir again.</li>
+            <li><strong>Top it last.</strong> Add fresh fruit, a spoon of nut butter, nuts or seeds just before eating, so they stay fresh and crunchy.</li>
+          </ol>
+
+          <h3>Rolled oats, quick oats or steel-cut?</h3>
+
+          <p>
+            Use old-fashioned (rolled) oats. They soften fully overnight but keep some chew. Quick oats are rolled thinner and turn soft and pasty by morning, which some people like but most do not. Steel-cut oats are whole oat groats cut into pieces; they stay hard and chewy after a night in the fridge unless you soak them for a full day or cook them first. If you only have quick oats, cut the milk back slightly and eat them within a day or two.
+          </p>
+
+          <h3>Do you need chia seeds?</h3>
+
+          <p>
+            No, but they help. Chia seeds swell into a gel in liquid, which thickens the jar and keeps it from separating, and a tablespoon adds about 2 g of protein (USDA lists 16.54 g per 100 g) and some fiber. Ground flaxseed does a similar job. If you skip both, use about 2 tablespoons less milk.
+          </p>
+        </div>
+
+        <div id="ratios" class="scroll-mt-24">
+          <h2 class="text-3xl font-black text-gray-900 mt-16 mb-6">
+            5. Ratios by Powder Type and Liquid
+          </h2>
+
+          <p>
+            The base jar uses ½ cup of oats and ¾ cup of milk. Adjust the milk to the powder: thickeners need more, thin powders need less. Change one thing at a time.
+          </p>
+
+          <div class="overflow-hidden border border-gray-200 rounded-2xl my-8">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left">
+                <thead class="bg-gray-50 border-b border-gray-200">
+                  <tr>
+                    <th class="px-4 py-4 font-bold text-gray-600 text-sm">Powder (1 scoop)</th>
+                    <th class="px-4 py-4 font-bold text-gray-600 text-sm">Milk for ½ cup oats</th>
+                    <th class="px-4 py-4 font-bold text-gray-600 text-sm">What to expect</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="bg-white border-b border-gray-100"><td class="px-4 py-3 font-bold text-gray-900">Micellar casein</td><td class="px-4 py-3">¾-1 cup</td><td class="px-4 py-3">Thick, creamy, pudding-like</td></tr>
+                  <tr class="bg-gray-50 border-b border-gray-100"><td class="px-4 py-3 font-bold text-gray-900">Whey-casein blend</td><td class="px-4 py-3">¾ cup</td><td class="px-4 py-3">Creamy, slightly looser</td></tr>
+                  <tr class="bg-white border-b border-gray-100"><td class="px-4 py-3 font-bold text-gray-900">Whey isolate or concentrate</td><td class="px-4 py-3">½-⅔ cup, or ½ cup milk + ¼ cup Greek yogurt</td><td class="px-4 py-3">Thinner; yogurt or chia fixes it</td></tr>
+                  <tr class="bg-gray-50 border-b border-gray-100"><td class="px-4 py-3 font-bold text-gray-900">Pea or plant blend</td><td class="px-4 py-3">¾-1 cup</td><td class="px-4 py-3">Thick; stronger flavor</td></tr>
+                  <tr class="bg-white border-b border-gray-100"><td class="px-4 py-3 font-bold text-gray-900">Half scoop of any powder</td><td class="px-4 py-3">⅔ cup</td><td class="px-4 py-3">About 25 g protein; milder flavor</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <h3>Which milk</h3>
+
+          <p>
+            Regular dairy milk has about 8 g of protein a cup. Ultra-filtered milk such as fairlife lists 13 g a cup on its label, so it adds about 4 g more to a jar for the same volume. Soy milk is close to dairy for protein. Almond, oat and coconut milks usually have 0-2 g a cup, which lowers the jar to about 32 g with a scoop; they also tend to make a thinner jar, so lean on casein or chia. Whatever you use, check its label, because protein varies a lot between brands.
+          </p>
+        </div>
+
+        <div id="flavors" class="scroll-mt-24">
+          <h2 class="text-3xl font-black text-gray-900 mt-16 mb-6">
+            6. Five Protein Overnight Oats Flavor Bases
+          </h2>
+
+          <p>
+            Each of these starts from the base jar. Protein figures are estimates: the scoop from its label (24-27 g), oats 5.3 g, ¾ cup of milk 6 g, chia 2 g, plus what the add-in brings from its own label or USDA.
+          </p>
+
+          <div class="overflow-hidden border border-gray-200 rounded-2xl my-8">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left">
+                <thead class="bg-gray-50 border-b border-gray-200">
+                  <tr>
+                    <th class="px-4 py-4 font-bold text-gray-600 text-sm">Flavor</th>
+                    <th class="px-4 py-4 font-bold text-gray-600 text-sm">Change to the base jar</th>
+                    <th class="px-4 py-4 font-bold text-gray-600 text-sm">Approx. protein</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="bg-white border-b border-gray-100"><td class="px-4 py-3 font-bold text-gray-900">Vanilla cinnamon</td><td class="px-4 py-3">Vanilla casein, ½ tsp cinnamon, ½ tsp vanilla extract</td><td class="px-4 py-3">37-40 g</td></tr>
+                  <tr class="bg-gray-50 border-b border-gray-100"><td class="px-4 py-3 font-bold text-gray-900">Chocolate peanut butter</td><td class="px-4 py-3">Chocolate casein, 1 Tbsp peanut butter (about 3.6 g, USDA) stirred in, 1 tsp cocoa</td><td class="px-4 py-3">41-44 g</td></tr>
+                  <tr class="bg-white border-b border-gray-100"><td class="px-4 py-3 font-bold text-gray-900">Berries and cream</td><td class="px-4 py-3">Vanilla casein, ¼ cup plain Greek yogurt in place of ¼ cup milk, berries on top</td><td class="px-4 py-3">About 40 g (check the yogurt label)</td></tr>
+                  <tr class="bg-gray-50 border-b border-gray-100"><td class="px-4 py-3 font-bold text-gray-900">Apple pie</td><td class="px-4 py-3">Vanilla casein, ¼ cup unsweetened applesauce in place of ¼ cup milk, cinnamon, nutmeg</td><td class="px-4 py-3">35-38 g</td></tr>
+                  <tr class="bg-white border-b border-gray-100"><td class="px-4 py-3 font-bold text-gray-900">Mocha</td><td class="px-4 py-3">Chocolate casein, ¼ cup cold brew or cooled coffee in place of ¼ cup milk</td><td class="px-4 py-3">35-38 g</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <p>
+            Flavored powders are already sweetened, so taste the mix before adding sugar, honey or syrup. Unflavored casein tastes faintly of milk and needs cinnamon, vanilla, cocoa or fruit to carry it. Mashed ripe banana sweetens a jar well, but half a medium banana adds about 50 calories and 7 g of sugar, so count it if you track either.
+          </p>
+        </div>
+
+        <div id="more-protein" class="scroll-mt-24">
+          <h2 class="text-3xl font-black text-gray-900 mt-16 mb-6">
+            7. How to Make High Protein Overnight Oats (40 g and Up)
+          </h2>
+
+          <p>
+            The base jar already sits near 38 g. To go higher without making a huge jar, swap ingredients rather than adding more of them:
+          </p>
+
+          <ul>
+            <li><strong>Ultra-filtered milk instead of regular milk:</strong> about +4 g in ¾ cup (13 g a cup on fairlife's label vs 8 g).</li>
+            <li><strong>Greek yogurt for part of the milk:</strong> plain Greek yogurt is strained and has much more protein per spoon than milk. Swap ¼ cup of milk for ¼ cup of yogurt and check the label for the exact gain.</li>
+            <li><strong>Peanut butter or powdered peanut butter:</strong> 1 tablespoon of peanut butter adds about 3.6 g (USDA: 22.21 g per 100 g) and about 95 calories; powdered peanut butter adds similar protein with far less fat.</li>
+            <li><strong>A slightly bigger scoop:</strong> some casein labels list a 1-scoop and a 2-scoop serving; a scoop and a half adds about 12 g more.</li>
+            <li><strong>Hemp hearts:</strong> sprinkle a tablespoon on top for a few grams more and some crunch.</li>
+          </ul>
+
+          <p>
+            A jar of 50 g or more is possible, but most people do not need that much at one meal. Research on protein spread across the day generally points to roughly 20-40 g per meal for adults. If you want the numbers for your own body, our guide to <a href="/how-much-protein-powder-per-day/">how much protein powder per day</a> walks through it.
+          </p>
+        </div>
+
+        <div id="storage" class="scroll-mt-24">
+          <h2 class="text-3xl font-black text-gray-900 mt-16 mb-6">
+            8. Storage, Timing and Overnight Oats Before Bed
+          </h2>
+
+          <h3>How long they keep</h3>
+
+          <p>
+            In a sealed jar in the fridge, protein overnight oats keep for about 4 days. The oats keep softening, so day four is softer than day one; casein jars also keep thickening, so you may need more milk to loosen the later jars. Add fresh fruit on the day you eat it, not when you prep, because cut fruit goes soft and brown. Do not leave the jar at room temperature for hours: it is a dairy product.
+          </p>
+
+          <h3>Can you heat them?</h3>
+
+          <p>
+            Yes. Microwave the jar (lid off) for 60-90 seconds, stirring halfway. Heat can make whey a little grainy, while casein and blends handle it better. If texture matters to you, eat it cold, or heat the oats first and stir in the powder after.
+          </p>
+
+          <h3>Overnight oats as a before-bed snack</h3>
+
+          <p>
+            Casein is sold as a before-bed protein because it digests slowly. A small casein jar can double as an evening snack: ¼ cup of oats, ½ cup of milk and a scoop of casein make a lighter bowl of roughly 280 calories with about 32-34 g of protein. Whether protein before sleep helps you depends on how much protein you eat over the whole day; our <a href="/best-protein-powder-before-bed/">best protein powder before bed</a> guide covers what the studies on pre-sleep protein found and which powders suit it.
+          </p>
+        </div>
+
+        <div id="cost" class="scroll-mt-24">
+          <h2 class="text-3xl font-black text-gray-900 mt-16 mb-6">
+            9. What a Jar of Protein Overnight Oats Costs
+          </h2>
+
+          <p>
+            Prices were checked on December 19, 2026 on each brand's own store at the one-time price (no subscription discounts). A jar is 1 scoop plus ½ cup (40 g) of rolled oats, ¾ cup of whole milk and 1 tablespoon (12 g) of chia. The oats are Anthony's Organic Old Fashioned Rolled Oats ($20.19 for 3 lb on anthonysgoods.com, $0.59 a jar). The chia is Nutiva Organic Black Chia Seeds ($8.99 for 12 oz on nutiva.com, $0.32 a jar). Milk is the Bureau of Labor Statistics US city average for a gallon of whole milk in November 2026 ($4.187, or $0.20 for ¾ cup). Those extras add $1.11 and about 13 g of protein to every jar.
+          </p>
+
+          <h3>Cost per jar, by powder</h3>
+
+          <div class="overflow-hidden border border-gray-200 rounded-2xl my-8">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-sm">
+                <thead class="bg-gray-50 border-b border-gray-200">
+                  <tr>
+                    <th class="px-3 py-3 font-bold text-gray-600">Powder</th>
+                    <th class="px-3 py-3 font-bold text-gray-600">Price</th>
+                    <th class="px-3 py-3 font-bold text-gray-600">Servings × protein</th>
+                    <th class="px-3 py-3 font-bold text-gray-600">Per scoop</th>
+                    <th class="px-3 py-3 font-bold text-gray-600">Jar cost</th>
+                    <th class="px-3 py-3 font-bold text-gray-600">Jar protein</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {POWDERS.map((p, i) => (
+                    <tr class={i % 2 ? "bg-gray-50 border-b border-gray-100" : "bg-white border-b border-gray-100"}>
+                      <td class="px-3 py-3 font-bold text-gray-900">{p.name}<br /><span class="font-normal text-gray-500">{p.source}</span></td>
+                      <td class="px-3 py-3">{p.price}</td>
+                      <td class="px-3 py-3">{p.servings} × {p.protein} g</td>
+                      <td class="px-3 py-3">{p.scoop}</td>
+                      <td class="px-3 py-3 font-bold">{p.jar}</td>
+                      <td class="px-3 py-3">{p.jarProtein} g</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <h3>Cost per 25 g of protein</h3>
+
+          <div class="overflow-hidden border border-gray-200 rounded-2xl my-8">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-sm">
+                <thead class="bg-gray-50 border-b border-gray-200">
+                  <tr>
+                    <th class="px-3 py-3 font-bold text-gray-600">Powder</th>
+                    <th class="px-3 py-3 font-bold text-gray-600">Powder alone, per 25 g</th>
+                    <th class="px-3 py-3 font-bold text-gray-600">Finished jar, per 25 g</th>
+                    <th class="px-3 py-3 font-bold text-gray-600">Note</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {POWDERS.map((p, i) => (
+                    <tr class={i % 2 ? "bg-gray-50 border-b border-gray-100" : "bg-white border-b border-gray-100"}>
+                      <td class="px-3 py-3 font-bold text-gray-900">{p.name}</td>
+                      <td class="px-3 py-3">{p.per25}</td>
+                      <td class="px-3 py-3 font-bold">{p.jar25}</td>
+                      <td class="px-3 py-3">{p.note}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <p>
+            Cost per 25 g = price ÷ (servings × grams of protein) × 25; for the jar, it is the jar's cost divided by its protein, times 25. The finished jar costs a little more per gram than the powder alone because organic, gluten-free oats and chia are pricier per gram of protein than casein. Conventional store-brand oats cost less than the organic oats priced here, which would bring every jar down a little.
+          </p>
+
+          <h3>The extras, itemized</h3>
+
+          <div class="overflow-hidden border border-gray-200 rounded-2xl my-8">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-sm">
+                <thead class="bg-gray-50 border-b border-gray-200">
+                  <tr>
+                    <th class="px-3 py-3 font-bold text-gray-600">Ingredient (amount per jar)</th>
+                    <th class="px-3 py-3 font-bold text-gray-600">Source and price (Dec 19, 2026)</th>
+                    <th class="px-3 py-3 font-bold text-gray-600">Cost per jar</th>
+                    <th class="px-3 py-3 font-bold text-gray-600">Protein</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="bg-white border-b border-gray-100"><td class="px-3 py-3 font-bold text-gray-900">Rolled oats, ½ cup (40 g)</td><td class="px-3 py-3">Anthony's Organic, 3 lb, $20.19 (anthonysgoods.com)</td><td class="px-3 py-3">$0.59</td><td class="px-3 py-3">5.3 g (USDA)</td></tr>
+                  <tr class="bg-gray-50 border-b border-gray-100"><td class="px-3 py-3 font-bold text-gray-900">Whole milk, ¾ cup</td><td class="px-3 py-3">BLS US average, Nov 2026, $4.187 a gallon</td><td class="px-3 py-3">$0.20</td><td class="px-3 py-3">6 g</td></tr>
+                  <tr class="bg-white border-b border-gray-100"><td class="px-3 py-3 font-bold text-gray-900">Chia seeds, 1 Tbsp (12 g)</td><td class="px-3 py-3">Nutiva Organic, 12 oz, $8.99 (nutiva.com)</td><td class="px-3 py-3">$0.32</td><td class="px-3 py-3">2.0 g (USDA)</td></tr>
+                  <tr class="bg-gray-50 border-b border-gray-100"><td class="px-3 py-3 font-bold text-gray-900">Total extras</td><td class="px-3 py-3">-</td><td class="px-3 py-3 font-bold">$1.11</td><td class="px-3 py-3 font-bold">13.2 g</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <p>
+            Ready-made protein oats exist too. Naked Nutrition's Naked Oats (oats, whey concentrate and chia) list 20 g of protein a serving and were $29.99 a bag on nakednutrition.com on December 19, 2026. The product page did not show servings per bag, so we could not work out a fair cost per 25 g; check the bag's label before comparing it with a homemade jar.
+          </p>
+        </div>
+
+        <div id="mistakes" class="scroll-mt-24 mt-16">
+          <h2 class="text-3xl font-black text-gray-900 mb-6">
+            10. Common Mistakes With Protein Overnight Oats
+          </h2>
+
+          <div class="space-y-6 my-8">
+            <div class="bg-red-50 border border-red-100 rounded-2xl p-6">
+              <h3 class="text-lg font-bold text-red-900 mt-0 mb-2">Dumping the powder on top of the oats</h3>
+              <p class="text-gray-700 text-sm m-0">Powder that hits dry oats forms clumps that never dissolve. Mix it into the milk first.</p>
+            </div>
+            <div class="bg-red-50 border border-red-100 rounded-2xl p-6">
+              <h3 class="text-lg font-bold text-red-900 mt-0 mb-2">Using the classic milk ratio with casein</h3>
+              <p class="text-gray-700 text-sm m-0">Casein soaks up liquid. A jar made with ½ cup of milk can set like cement; use ¾ cup or more.</p>
+            </div>
+            <div class="bg-red-50 border border-red-100 rounded-2xl p-6">
+              <h3 class="text-lg font-bold text-red-900 mt-0 mb-2">Using whey and wondering why it is watery</h3>
+              <p class="text-gray-700 text-sm m-0">Whey does not thicken. Cut the milk, add chia, or swap some milk for Greek yogurt.</p>
+            </div>
+            <div class="bg-red-50 border border-red-100 rounded-2xl p-6">
+              <h3 class="text-lg font-bold text-red-900 mt-0 mb-2">Using steel-cut oats</h3>
+              <p class="text-gray-700 text-sm m-0">They stay hard after one night. Use old-fashioned rolled oats.</p>
+            </div>
+            <div class="bg-red-50 border border-red-100 rounded-2xl p-6">
+              <h3 class="text-lg font-bold text-red-900 mt-0 mb-2">Sweetening a sweetened powder</h3>
+              <p class="text-gray-700 text-sm m-0">Flavored powders already contain sweetener. Taste the jar before adding syrup or sugar.</p>
+            </div>
+            <div class="bg-red-50 border border-red-100 rounded-2xl p-6">
+              <h3 class="text-lg font-bold text-red-900 mt-0 mb-2">Toppings that double the calories</h3>
+              <p class="text-gray-700 text-sm m-0">Two heaping spoons of nut butter and a drizzle of honey can add 250+ calories. Measure them.</p>
+            </div>
+          </div>
+        </div>
+
+        <div id="faq" class="scroll-mt-24 mt-16">
+          <h2 class="text-3xl font-black text-gray-900 mb-6">
+            11. Frequently Asked Questions
+          </h2>
+
+          <div class="faq-list">
+            {FAQS.map((f) => (
+              <details class="faq-item">
+                <summary><h3>{f.q}</h3></summary>
+                <div class="faq-answer"><p>{f.a}</p></div>
+              </details>
+            ))}
+          </div>
+        </div>
+
+        <div class="mt-16">
+          <h2 class="text-3xl font-black text-gray-900 mb-6">Related Guides</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <a href="/best-protein-powder-for-oatmeal/" class="bg-gray-50 border border-gray-200 rounded-2xl p-6 hover:shadow-md transition-shadow no-underline group">
+              <p class="text-[#FF4500] font-black text-xs uppercase tracking-widest mb-2">Buyer's Guide</p>
+              <h3 class="text-gray-900 font-bold text-lg group-hover:text-[#1E90FF] transition-colors">Best Protein Powder for Oatmeal</h3>
+              <p class="text-gray-500 text-sm mt-2">Powders that stay smooth in hot and cold oats.</p>
+            </a>
+            <a href="/protein-cookies-recipe/" class="bg-gray-50 border border-gray-200 rounded-2xl p-6 hover:shadow-md transition-shadow no-underline group">
+              <p class="text-[#FF4500] font-black text-xs uppercase tracking-widest mb-2">How-To</p>
+              <h3 class="text-gray-900 font-bold text-lg group-hover:text-[#1E90FF] transition-colors">Protein Cookies Recipe</h3>
+              <p class="text-gray-500 text-sm mt-2">Bake 16 g cookies with casein and oat flour.</p>
+            </a>
+            <a href="/casein-protein-price/" class="bg-gray-50 border border-gray-200 rounded-2xl p-6 hover:shadow-md transition-shadow no-underline group">
+              <p class="text-[#FF4500] font-black text-xs uppercase tracking-widest mb-2">Cost Guide</p>
+              <h3 class="text-gray-900 font-bold text-lg group-hover:text-[#1E90FF] transition-colors">Casein Protein Price</h3>
+              <p class="text-gray-500 text-sm mt-2">Every casein tub priced per 25 g of protein.</p>
+            </a>
+          </div>
+        </div>
+
+        <div class="mt-16 bg-gray-900 text-white rounded-2xl p-6 md:p-8">
+          <h2 class="text-2xl font-black text-white mb-4">The Bottom Line</h2>
+          <p class="text-gray-300 leading-relaxed mb-4">
+            Protein overnight oats are regular overnight oats with one change: a scoop of protein powder whisked into the milk before the oats go in. Use ½ cup of rolled oats, ¾ cup of milk, a tablespoon of chia and a scoop of casein or a whey-casein blend, and chill it for at least 6 hours. Casein makes the jar creamy; whey needs less milk or a thickener.
+          </p>
+          <p class="text-gray-300 leading-relaxed mb-4">
+            That jar has about 38 g of protein and cost $2.38-$3.11 with the powders and ingredients we priced on December 19, 2026, more than three times the protein of the same jar without the scoop. To pick a tub, start with our <a href="/best-casein-protein-powder/" class="text-white underline">best casein protein powder</a> picks.
+          </p>
+        </div>
+
+        <MoreInCategory category="Casein and Before-Bed Protein" links={moreInCategory} />
+
+        <AuthorBio />
+      </div>
+    </div>
+  </article>
+</Layout>
