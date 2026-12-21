@@ -1,0 +1,668 @@
+---
+import Layout from "../layouts/Layout.astro";
+import ArticleHeader from "../components/ArticleHeader.astro";
+import TableOfContents from "../components/TableOfContents.astro";
+import MoreInCategory from "../components/MoreInCategory.astro";
+import AuthorBio from "../components/AuthorBio.astro";
+import { AUTHORS, DEFAULT_AUTHOR, authorSchema } from "../data/authors";
+import { SITE_NAME, SITE_URL } from "../data/site";
+import { pageDates } from "../data/dates";
+
+const moreInCategory = [
+  { "title": "Best Plant-Based Protein Powder", "url": "/best-plant-based-protein-powder/" },
+  { "title": "What Is Pea Protein?", "url": "/what-is-pea-protein/" },
+  { "title": "Best Pea Protein Powder", "url": "/best-pea-protein-powder/" },
+  { "title": "Best Brown Rice Protein Powder", "url": "/best-brown-rice-protein-powder/" },
+  { "title": "Whey vs Plant Protein", "url": "/whey-vs-plant-protein/" },
+  { "title": "Whey Protein Price", "url": "/whey-protein-price/" },
+  { "title": "How Much Does Protein Powder Cost?", "url": "/how-much-does-protein-powder-cost/" },
+  { "title": "Best Cheap Protein Powder", "url": "/best-cheap-protein-powder/" }
+];
+const author = AUTHORS[DEFAULT_AUTHOR];
+const dates = pageDates(Astro.url.pathname, { published: "2026-12-21", modified: "2026-12-21" });
+const title = "Plant Protein Powder Price 2026: $0.71-$4.17 per 25 g";
+const description =
+  "Plant protein powder costs $0.71-$4.17 per 25 g of protein at brand-site prices checked Dec 21, 2026. 17 sizes from 8 brands; plain pea is cheapest.";
+
+const CHECKED = "December 21, 2026";
+
+// One row per size, priced on the brand's own US listing on Dec 21, 2026 (one-time price, not subscription).
+// cost25 = price / (servings x protein per serving) x 25, rounded to the cent.
+const PRICES = [
+  { brand: "Naked Nutrition", name: "Naked Pea, Unflavored, 5 lb (76 servings)", type: "Pea isolate", price: 57.99, servings: 76, protein: 27, perServing: 0.76, cost25: 0.71, url: "https://nakednutrition.com/products/pea-protein-powder", note: "One ingredient: yellow pea protein" },
+  { brand: "Naked Nutrition", name: "Naked Rice, Organic Brown Rice, 5 lb (76 servings)", type: "Rice", price: 74.99, servings: 76, protein: 25, perServing: 0.99, cost25: 0.99, url: "https://nakednutrition.com/products/organic-brown-rice-protein-powder", note: "One ingredient: sprouted brown rice protein" },
+  { brand: "Naked Nutrition", name: "Naked Pea, Unflavored, 2 lb (30 servings)", type: "Pea isolate", price: 34.99, servings: 30, protein: 27, perServing: 1.17, cost25: 1.08, url: "https://nakednutrition.com/products/pea-protein-powder", note: "" },
+  { brand: "Naked Nutrition", name: "Naked Pea, Unflavored, 1 lb (15 servings)", type: "Pea isolate", price: 19.99, servings: 15, protein: 27, perServing: 1.33, cost25: 1.23, url: "https://nakednutrition.com/products/pea-protein-powder", note: "Smallest bag" },
+  { brand: "Vega", name: "Essential Protein, Large (20 servings)", type: "Pea-led blend", price: 26.99, servings: 20, protein: 25, perServing: 1.35, cost25: 1.35, url: "https://myvega.com/products/vega-essential-protein", note: "Flavored; cheapest flavored tub we priced" },
+  { brand: "Nutricost", name: "Pea Protein Isolate, Milk Chocolate (30 servings)", type: "Pea isolate", price: 38.97, servings: 30, protein: 23, perServing: 1.30, cost25: 1.41, url: "https://nutricost.com/products/nutricost-pea-protein-isolate-powder", note: "Flavored pea isolate" },
+  { brand: "OWYN", name: "Pro Elite Protein Powder, Vanilla, 27-serving tub", type: "Pea-led blend", price: 49.99, servings: 27, protein: 30, perServing: 1.85, cost25: 1.54, url: "https://liveowyn.com/products/vanilla-pro-elite-protein-powder-27-servings", note: "30 g a serving" },
+  { brand: "Vega", name: "Performance Protein + Recovery, XL (44 servings)", type: "Pea-led blend", price: 89.99, servings: 44, protein: 30, perServing: 2.05, cost25: 1.70, url: "https://myvega.com/products/vega-protein-recovery-premium-protein", note: "NSF Certified for Sport listing (checked Dec 21)" },
+  { brand: "Transparent Labs", name: "Organic Vegan Protein, French Vanilla (30 servings)", type: "Pea and rice", price: 49.99, servings: 30, protein: 24, perServing: 1.67, cost25: 1.74, url: "https://www.transparentlabs.com/products/organic-vegan-protein-powder", note: "Organic" },
+  { brand: "Vega", name: "Essential Protein, Small (10 servings)", type: "Pea-led blend", price: 19.99, servings: 10, protein: 25, perServing: 2.00, cost25: 2.00, url: "https://myvega.com/products/vega-essential-protein", note: "" },
+  { brand: "OWYN", name: "Smooth Vanilla Protein Powder, 2.2 lb (28 servings)", type: "Pea-led blend", price: 44.99, servings: 28, protein: 20, perServing: 1.61, cost25: 2.01, url: "https://liveowyn.com/products/smooth-vanilla-protein-powder-2-lbs", note: "20 g a serving" },
+  { brand: "OWYN", name: "Pro Elite Protein Powder, Vanilla, 12-serving tub", type: "Pea-led blend", price: 28.99, servings: 12, protein: 30, perServing: 2.42, cost25: 2.01, url: "https://liveowyn.com/products/vanilla-pro-elite-protein-powder-12-servings", note: "" },
+  { brand: "KOS", name: "Organic Plant Protein, Vanilla (28 servings)", type: "Organic blend", price: 59.99, servings: 28, protein: 20, perServing: 2.14, cost25: 2.68, url: "https://kos.com/products/kos-organic-plant-protein-vanilla-28-servings", note: "Organic" },
+  { brand: "Vega", name: "Performance Protein + Recovery, Large (19 servings)", type: "Pea-led blend", price: 64.99, servings: 19, protein: 30, perServing: 3.42, cost25: 2.85, url: "https://myvega.com/products/vega-protein-recovery-premium-protein", note: "Same powder as the XL tub" },
+  { brand: "Orgain", name: "Organic Protein Plant Based, Vanilla Bean, 1.02 lb (10 servings)", type: "Organic blend", price: 25.99, servings: 10, protein: 21, perServing: 2.60, cost25: 3.09, url: "https://orgain.com/products/organic-protein-plant-based-protein-powder-vanilla-bean", note: "Organic" },
+  { brand: "KOS", name: "Organic Plant Protein, Vanilla (15 servings)", type: "Organic blend", price: 39.99, servings: 15, protein: 20, perServing: 2.67, cost25: 3.33, url: "https://kos.com/products/kos-organic-plant-protein-vanilla-15-servings", note: "" },
+  { brand: "Ritual", name: "Essential Protein Daily Shake 18+, Vanilla (15 servings)", type: "Pea isolate", price: 50.00, servings: 15, protein: 20, perServing: 3.33, cost25: 4.17, url: "https://ritual.com/products/essential-protein-daily-shake-18", note: "Traceable sourcing; dearest per gram" },
+];
+
+const LOW = Math.min(...PRICES.map((p) => p.price));
+const HIGH = Math.max(...PRICES.map((p) => p.price));
+
+const FAQS = [
+  {
+    q: "plant based protein powder",
+    a: "Plant-based protein powder is protein extracted from peas, brown rice, soy, hemp, pumpkin seed or a blend of them, dried to a powder. At brand-site prices checked on December 21, 2026 it cost $0.71 to $4.17 per 25 g of protein: plain pea isolate in a 5 lb bag at the low end, small tubs of organic, flavored blends at the high end. Most servings hold 20 to 30 g of protein.",
+  },
+  {
+    q: "vegan protein powder",
+    a: "Every plant protein powder on this page is vegan, meaning it has no whey, casein, egg or collagen. On December 21, 2026 the cheapest per gram of protein was Naked Pea in the 5 lb bag ($57.99, $0.71 per 25 g) and the dearest was Ritual Essential Protein ($50 for 15 servings, $4.17 per 25 g). Check the label for honey or vitamin D3 from lanolin if you are strict; brands that care usually say so.",
+  },
+  {
+    q: "best plant based protein powder",
+    a: "It depends on what you are paying for. On price per gram alone, plain pea isolate wins: Naked Pea was $0.71 per 25 g in its 5 lb bag on December 21, 2026. If you want a sport certification, Vega Performance Protein + Recovery was on NSF's Certified for Sport list that day and cost $1.70 per 25 g in its 44-serving tub. Our best plant-based protein powder guide weighs taste, mixing and testing as well.",
+  },
+  {
+    q: "owyn pro elite plant protein",
+    a: "OWYN Pro Elite is a pea-led plant protein powder with 30 g of protein a serving. On December 21, 2026 OWYN's site listed the 27-serving tub at $49.99 ($1.85 a serving, $1.54 per 25 g of protein) and the 12-serving tub at $28.99 ($2.01 per 25 g). That made it the cheapest 30 g plant serving we priced. We did not find it on NSF's Certified for Sport list that day.",
+  },
+  {
+    q: "naked pea protein rating",
+    a: "On price, Naked Pea rates first of the 17 plant sizes we priced on December 21, 2026: $57.99 for a 5 lb bag of 76 servings of 27 g, or $0.71 per 25 g of protein. It has one ingredient, yellow pea protein, and 120 calories a serving per the brand's label. It is unflavored, so most people blend it into a smoothie. We found no NSF Certified for Sport listing for it.",
+  },
+  {
+    q: "brown rice protein",
+    a: "Brown rice protein is a plant protein made by separating the protein from brown rice. Naked Rice (organic sprouted brown rice protein) was $74.99 for a 5 lb bag of 76 servings of 25 g on December 21, 2026, or $0.99 per 25 g. That is about 40% more per gram than Naked Pea from the same brand that day. Rice is lower in lysine than pea, which is why many blends combine the two.",
+  },
+  {
+    q: "trader joes pea protein",
+    a: "Trader Joe's no longer lists the plain organic pea protein it used to sell, according to our Trader Joe's protein powder guide. The closest swap on price is a plain pea isolate in a big bag: Naked Pea was $0.71 per 25 g of protein in its 5 lb bag on December 21, 2026, and $1.23 per 25 g in its 1 lb bag.",
+  },
+  {
+    q: "vegan protein shake",
+    a: "A homemade vegan protein shake costs as little as about 76 cents for the powder: one 27 g serving of Naked Pea from the 5 lb bag at its December 21, 2026 price. A flavored plant powder brings that to roughly $1.35 to $3.33 a serving. Ready-to-drink plant shakes usually cost more per gram of protein than any powder on this page.",
+  },
+  {
+    q: "is plant protein more expensive than whey",
+    a: "Not always. On December 21, 2026 Naked Nutrition sold its pea protein for $0.71 per 25 g of protein in the 5 lb bag and its whey for $1.84 in the same size, so the pea was 61% cheaper per gram. Plant protein looks expensive because the popular grocery brands are organic, flavored and sold in small tubs, which cost $2.68 to $4.17 per 25 g. This is a plain-language question, not a Bing query.",
+  },
+];
+
+const schema = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
+        { "@type": "ListItem", position: 2, name: "Plant and Vegan Protein", item: `${SITE_URL}/plant-protein-powder/` },
+        { "@type": "ListItem", position: 3, name: "Plant Protein Powder Price", item: `${SITE_URL}/plant-protein-powder-price/` },
+      ],
+    },
+    {
+      "@type": "FAQPage",
+      mainEntity: FAQS.map((f) => ({
+        "@type": "Question",
+        name: f.q,
+        acceptedAnswer: { "@type": "Answer", text: f.a },
+      })),
+    },
+    {
+      "@type": "Article",
+      headline: title,
+      author: authorSchema(),
+      datePublished: dates.published,
+      dateModified: dates.modified,
+      publisher: { "@type": "Organization", name: SITE_NAME, url: SITE_URL },
+    },
+    {
+      "@type": "Product",
+      name: "Plant protein powder",
+      description: `Brand-site prices for ${PRICES.length} plant protein powder sizes, checked ${CHECKED}.`,
+      offers: {
+        "@type": "AggregateOffer",
+        priceCurrency: "USD",
+        lowPrice: LOW.toFixed(2),
+        highPrice: HIGH.toFixed(2),
+        offerCount: PRICES.length,
+        offers: PRICES.map((p) => ({
+          "@type": "Offer",
+          name: `${p.brand} ${p.name}`,
+          price: p.price.toFixed(2),
+          priceCurrency: "USD",
+          url: p.url,
+          seller: { "@type": "Organization", name: p.brand },
+        })),
+      },
+    },
+  ],
+};
+---
+
+<Layout
+  title={title}
+  description={description}
+  ogType="article"
+  article={{
+    publishedTime: dates.published,
+    modifiedTime: dates.modified,
+    author: author.name,
+    section: "Plant and Vegan Protein",
+    tags: [
+      "plant protein powder price",
+      "vegan protein powder price",
+      "pea protein powder price",
+      "cheapest plant based protein powder",
+      "plant protein cost per serving"
+    ],
+  }}
+  jsonLd={schema}
+>
+  <article class="relative overflow-hidden">
+    <ArticleHeader kicker={"Cost Guide"} badge={"Updated December 2026"} author={author} dates={dates} label="How we priced" mobileAd={false}>
+      <Fragment slot="title">Plant Protein Powder Price</Fragment>
+      What 17 plant protein powder sizes from 8 brands cost on December 21, 2026, worked out per serving and per 25 g of protein, with pea, rice and blends compared and whey alongside.
+    </ArticleHeader>
+
+    <TableOfContents>
+      <a href="#short-answer">Plant Protein Prices, Ranked</a>
+      <a href="#per-25g">The One Number That Matters</a>
+      <a href="#by-type">Price by Protein Type</a>
+      <a href="#by-size">Price by Tub Size</a>
+      <a href="#vs-whey">Plant vs Whey Price</a>
+      <a href="#certified">What a Certified Plant Powder Costs</a>
+      <a href="#why">Why Plant Protein Costs What It Does</a>
+      <a href="#pay-less">How to Pay Less</a>
+      <a href="#worth-it">Is It Worth the Price?</a>
+      <a href="#mistakes">Common Mistakes</a>
+      <a href="#faq">FAQ</a>
+    </TableOfContents>
+
+    <div class="max-w-3xl mx-auto px-4 pb-16 lg:pb-24">
+      <div class="prose prose-lg prose-blue max-w-none text-gray-700 leading-relaxed">
+        <p class="lede">
+          Plant protein powder costs $0.71 to $4.17 per 25 g of protein, or about $0.76 to $3.42 a serving, at the prices eight brands listed on their own sites on December 21, 2026. A plain 5 lb bag of pea protein was the cheapest protein on the page; a 15-serving tub of a flavored daily shake was the dearest. The thing most buyers get wrong: plant protein is not the expensive option. Naked's pea protein cost 61% less per gram than Naked's own whey in the same 5 lb size on the same day.
+        </p>
+
+        <p class="text-sm text-gray-500 border-l-4 border-gray-200 pl-4">
+          How we priced: on December 21, 2026 we opened each brand's own US product listing and recorded the one-time price (not the subscription or sale price) and the servings for each size, plus the protein per serving from the same listing or its nutrition panel. For Transparent Labs and Ritual, the listing gave the protein per serving but not the servings per tub, so the servings come from the label recorded in our product database, and we say so in the sources. Sizes where we could not pin down both figures were left out rather than guessed. Cost per 25 g = price divided by total grams of protein in the tub, times 25. We did not buy, taste or lab-test these powders. Prices change often, so treat each figure as a dated snapshot. This page may link to retailers and we may earn a commission, which never changes what we say.
+        </p>
+
+        <p>
+          If you only want the answer: <strong>Naked Pea in the 5 lb bag</strong> was the cheapest plant protein per gram at $0.71 per 25 g, <strong>Vega Essential Protein in the 20-serving tub</strong> was the cheapest flavored one at $1.35, <strong>OWYN Pro Elite</strong> was the cheapest 30 g serving at $1.54, and <strong>Vega Performance Protein + Recovery</strong> was the cheapest powder we priced that sat on NSF's Certified for Sport list, at $1.70 in its biggest tub. Our <a href="/best-plant-based-protein-powder/">best plant-based protein powder</a> guide ranks the powders on taste, mixing and testing as well as cost; this page is only about the money. If you are new to it, start with <a href="/what-is-pea-protein/">what pea protein is</a>, since pea is the base of almost every powder here.
+        </p>
+
+        <div id="short-answer" class="scroll-mt-24">
+          <h2 class="text-3xl font-black text-gray-900 mt-16 mb-6">
+            1. Plant Protein Powder Price: 17 Sizes Ranked by Cost per 25 g
+          </h2>
+
+          <p>
+            The table lists every plant powder size we could price, cheapest per gram of protein first. "Per serving" is the tub price divided by the servings the brand lists. "Per 25 g" puts a 20 g scoop and a 30 g scoop on the same footing, which matters a lot with plant powders because the servings here run from 20 g of protein (KOS, Ritual, OWYN's original powder) to 30 g (OWYN Pro Elite, Vega Performance).
+          </p>
+
+          <div class="overflow-hidden border border-gray-200 rounded-2xl my-8">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left">
+                <thead class="bg-gray-50 border-b border-gray-200">
+                  <tr>
+                    <th class="px-4 py-4 font-bold text-gray-600 text-sm">Tub or bag (brand site, checked Dec 21, 2026)</th>
+                    <th class="px-4 py-4 font-bold text-gray-600 text-sm">Price</th>
+                    <th class="px-4 py-4 font-bold text-gray-600 text-sm">Servings x protein</th>
+                    <th class="px-4 py-4 font-bold text-gray-600 text-sm">Per serving</th>
+                    <th class="px-4 py-4 font-bold text-gray-600 text-sm">Per 25 g protein</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {PRICES.map((p, i) => (
+                    <tr class={`${i % 2 ? "bg-gray-50" : "bg-white"} border-b border-gray-100`}>
+                      <td class="px-4 py-3"><strong class="text-gray-900">{p.brand}</strong> {p.name}{p.note && <span class="block text-xs text-gray-500">{p.note}</span>}</td>
+                      <td class="px-4 py-3">${p.price.toFixed(2)}</td>
+                      <td class="px-4 py-3">{p.servings} x {p.protein} g</td>
+                      <td class="px-4 py-3">${p.perServing.toFixed(2)}</td>
+                      <td class="px-4 py-3 font-bold text-gray-900">${p.cost25.toFixed(2)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <p>
+            Three things stand out. First, the spread is far wider than with whey. The dearest plant powder here costs almost six times as much per gram as the cheapest, where the whey tubs we priced on December 15 sat within 71% of each other. Second, the cheap end is all single-ingredient powder: Naked's pea and rice bags fill the top four rows. Third, the expensive end is all small tubs of organic, flavored blends with 20 g servings. You pay for the organic seal, the flavor system and the small tub, not for the protein.
+          </p>
+
+          <p>
+            Some powders are missing on purpose. Orgain's 2.03 lb canister of the same Vanilla Bean powder was $37.99 and its 30g Plant Protein Powder was $32.99 to $44.99, but neither listing stated the servings per canister in text we could read, so we could not work out their cost per gram honestly. Vega Protein Made Simple ($24.99 to $99.99) did not state its protein per serving on the listing. BulkSupplements' pea protein ($39.97 for 1 kg) gave a 30 g serving but no protein figure. Garden of Life, Sunwarrior and NOW blocked our price check that day, and Truvani's product link returned an error. Check any of those against the table before you buy: the arithmetic in section 2 takes ten seconds.
+          </p>
+        </div>
+
+        <div id="per-25g" class="scroll-mt-24">
+          <h2 class="text-3xl font-black text-gray-900 mt-16 mb-6">
+            2. The One Number That Matters: Cost per 25 g, Not Price per Tub
+          </h2>
+
+          <p>
+            Plant powders vary more than any other type in how much protein a scoop holds. A KOS serving is 39 g of powder for 20 g of protein because it carries fats, fiber, vitamins and flavor. A Naked Pea serving is 30 g of powder for 27 g of protein because it carries nothing else. Put the two tubs side by side on a shelf and the price tells you almost nothing about how much protein you are buying.
+          </p>
+
+          <p>
+            The fix is one line of arithmetic: divide the price by the total protein in the tub (servings times grams per serving), then multiply by 25. For Naked Pea in the 5 lb bag, 76 servings x 27 g = 2,052 g of protein, and $57.99 / 2,052 x 25 = $0.71. For KOS in the 28-serving tub, 28 x 20 g = 560 g, and $59.99 / 560 x 25 = $2.68. We use 25 g because it is a common full serving of protein and the same yardstick our <a href="/whey-protein-price/">whey protein price</a> guide and our <a href="/how-much-does-protein-powder-cost/">protein powder cost guide</a> use, so you can line plant powders up against whey, casein and clear protein.
+          </p>
+
+          <h3>Why "per serving" can mislead you</h3>
+
+          <p>
+            OWYN's original Smooth Vanilla powder costs $1.61 a serving and OWYN Pro Elite $1.85, so the original looks cheaper. But a Pro Elite serving holds 30 g of protein and an original serving 20 g, so per gram of protein Pro Elite is the cheaper of the two: $1.54 against $2.01 per 25 g. The same trap catches Nutricost's pea isolate, which looks cheaper per serving ($1.30) than Vega Essential ($1.35) but holds 23 g a scoop against Vega's 25 g, so per 25 g it is $1.41 against $1.35. Per-serving prices only compare fairly when the scoops hold the same protein.
+          </p>
+
+          <h3>A quick way to check any tub in a store</h3>
+
+          <p>
+            Read two figures off the label: servings per container and protein per serving. Multiply them, divide the shelf price by the answer and multiply by 25. Under about $1.35, you are paying less than any flavored plant powder we priced at brand sites. Under $1, you are in plain-isolate or warehouse territory. Over $2.50, you are paying for organic sourcing, extras such as greens and probiotics, or a small tub; decide whether those are worth it to you.
+          </p>
+
+          <h3>Watch the 20 g serving</h3>
+
+          <p>
+            Many grocery plant powders use a 20 or 21 g serving. If you want the 25 to 30 g of protein that most sports nutrition advice suggests per meal, you will use about a third more powder per shake than the label assumes, and the tub runs out sooner. That is why a $40 tub of 15 servings can end up costing $3 or more a shake in practice.
+          </p>
+        </div>
+
+        <div id="by-type" class="scroll-mt-24">
+          <h2 class="text-3xl font-black text-gray-900 mt-16 mb-6">
+            3. Price by Protein Type: Plain Pea Is About a Third of Organic Blends
+          </h2>
+
+          <p>
+            The protein source moves the price less than what is added to it. The table groups the rows above by type and shows the range per 25 g of protein.
+          </p>
+
+          <div class="overflow-hidden border border-gray-200 rounded-2xl my-8">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left">
+                <thead class="bg-gray-50 border-b border-gray-200">
+                  <tr>
+                    <th class="px-4 py-4 font-bold text-gray-600 text-sm">Type (Dec 21, 2026)</th>
+                    <th class="px-4 py-4 font-bold text-gray-600 text-sm">Sizes priced</th>
+                    <th class="px-4 py-4 font-bold text-gray-600 text-sm">Per 25 g protein</th>
+                    <th class="px-4 py-4 font-bold text-gray-600 text-sm">What you pay extra for</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="bg-white border-b border-gray-100">
+                    <td class="px-4 py-3"><strong class="text-gray-900">Plain pea isolate</strong> (Naked Pea)</td>
+                    <td class="px-4 py-3">3</td>
+                    <td class="px-4 py-3 font-bold text-gray-900">$0.71-$1.23</td>
+                    <td class="px-4 py-3">Nothing; unflavored, one ingredient</td>
+                  </tr>
+                  <tr class="bg-gray-50 border-b border-gray-100">
+                    <td class="px-4 py-3"><strong class="text-gray-900">Plain brown rice</strong> (Naked Rice)</td>
+                    <td class="px-4 py-3">1</td>
+                    <td class="px-4 py-3 font-bold text-gray-900">$0.99</td>
+                    <td class="px-4 py-3">Organic, sprouted grain</td>
+                  </tr>
+                  <tr class="bg-white border-b border-gray-100">
+                    <td class="px-4 py-3"><strong class="text-gray-900">Flavored pea isolate</strong> (Nutricost, Ritual)</td>
+                    <td class="px-4 py-3">2</td>
+                    <td class="px-4 py-3 font-bold text-gray-900">$1.41-$4.17</td>
+                    <td class="px-4 py-3">Flavor; for Ritual, traceable sourcing and a small tub</td>
+                  </tr>
+                  <tr class="bg-gray-50 border-b border-gray-100">
+                    <td class="px-4 py-3"><strong class="text-gray-900">Pea-led flavored blends</strong> (Vega, OWYN)</td>
+                    <td class="px-4 py-3">7</td>
+                    <td class="px-4 py-3 font-bold text-gray-900">$1.35-$2.85</td>
+                    <td class="px-4 py-3">Flavor, blend for amino acids, sometimes a sport seal</td>
+                  </tr>
+                  <tr class="bg-white border-b border-gray-100">
+                    <td class="px-4 py-3"><strong class="text-gray-900">Organic flavored blends</strong> (Transparent Labs, KOS, Orgain)</td>
+                    <td class="px-4 py-3">4</td>
+                    <td class="px-4 py-3 font-bold text-gray-900">$1.74-$3.33</td>
+                    <td class="px-4 py-3">USDA Organic, added fats, fiber, vitamins</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <p>
+            Pea dominates the market because it is cheap to make at scale, mixes reasonably well and has more leucine and lysine than most other plant proteins. Brown rice costs a little more per gram at Naked and is lower in lysine, which is why it shows up most often as the second half of a pea-and-rice blend. Our <a href="/best-brown-rice-protein-powder/">best brown rice protein powder</a> guide covers the single-source rice options, and our <a href="/best-pea-protein-powder/">best pea protein powder</a> guide the pea ones.
+          </p>
+
+          <p>
+            Soy, hemp and pumpkin seed powders were not in today's brand-site check, because the brands that sell them either blocked the check or did not list servings and protein together. From the labels in our database, hemp gives about 20 g of protein in a 32 g serving and soy isolate 20 g in 24 g, so hemp is the least concentrated of the common plant proteins and tends to cost the most per gram of protein. Our <a href="/best-hemp-protein-powder/">hemp protein</a> and <a href="/best-soy-protein-powder/">soy protein</a> guides have the details.
+          </p>
+
+          <h3>Organic is the biggest single price driver</h3>
+
+          <p>
+            The three organic blends we could price cost $1.74 to $3.33 per 25 g, against $1.35 to $2.85 for the non-organic flavored blends. Organic pea protein costs more to source, and organic tubs tend to be smaller. Organic certification is about how the peas were grown. It is not a test for heavy metals or banned substances, so do not pay the organic premium thinking it buys you either.
+          </p>
+        </div>
+
+        <div id="by-size" class="scroll-mt-24">
+          <h2 class="text-3xl font-black text-gray-900 mt-16 mb-6">
+            4. Price by Tub Size: Bigger Saves 20-42%
+          </h2>
+
+          <p>
+            Every brand that sold the same powder in more than one size charged less per gram for the bigger one. The gap was larger than we found with whey, so with plant protein, buying the big bag matters even more.
+          </p>
+
+          <div class="overflow-hidden border border-gray-200 rounded-2xl my-8">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left">
+                <thead class="bg-gray-50 border-b border-gray-200">
+                  <tr>
+                    <th class="px-4 py-4 font-bold text-gray-600 text-sm">Powder (Dec 21, 2026)</th>
+                    <th class="px-4 py-4 font-bold text-gray-600 text-sm">Smallest size</th>
+                    <th class="px-4 py-4 font-bold text-gray-600 text-sm">Largest size</th>
+                    <th class="px-4 py-4 font-bold text-gray-600 text-sm">Saving per gram</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="bg-white border-b border-gray-100">
+                    <td class="px-4 py-3"><strong class="text-gray-900">Naked Pea</strong></td>
+                    <td class="px-4 py-3">1 lb, $19.99: $1.23 per 25 g</td>
+                    <td class="px-4 py-3">5 lb, $57.99: $0.71 per 25 g</td>
+                    <td class="px-4 py-3 font-bold text-gray-900">42%</td>
+                  </tr>
+                  <tr class="bg-gray-50 border-b border-gray-100">
+                    <td class="px-4 py-3"><strong class="text-gray-900">Vega Performance Protein + Recovery</strong></td>
+                    <td class="px-4 py-3">19 servings, $64.99: $2.85 per 25 g</td>
+                    <td class="px-4 py-3">44 servings, $89.99: $1.70 per 25 g</td>
+                    <td class="px-4 py-3 font-bold text-gray-900">40%</td>
+                  </tr>
+                  <tr class="bg-white border-b border-gray-100">
+                    <td class="px-4 py-3"><strong class="text-gray-900">Vega Essential Protein</strong></td>
+                    <td class="px-4 py-3">10 servings, $19.99: $2.00 per 25 g</td>
+                    <td class="px-4 py-3">20 servings, $26.99: $1.35 per 25 g</td>
+                    <td class="px-4 py-3 font-bold text-gray-900">33%</td>
+                  </tr>
+                  <tr class="bg-gray-50 border-b border-gray-100">
+                    <td class="px-4 py-3"><strong class="text-gray-900">OWYN Pro Elite</strong></td>
+                    <td class="px-4 py-3">12 servings, $28.99: $2.01 per 25 g</td>
+                    <td class="px-4 py-3">27 servings, $49.99: $1.54 per 25 g</td>
+                    <td class="px-4 py-3 font-bold text-gray-900">23%</td>
+                  </tr>
+                  <tr class="bg-white border-b border-gray-100">
+                    <td class="px-4 py-3"><strong class="text-gray-900">KOS Organic Plant Protein</strong></td>
+                    <td class="px-4 py-3">15 servings, $39.99: $3.33 per 25 g</td>
+                    <td class="px-4 py-3">28 servings, $59.99: $2.68 per 25 g</td>
+                    <td class="px-4 py-3 font-bold text-gray-900">20%</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <p>
+            Vega Performance Protein + Recovery is the clearest example. The 44-serving tub costs only $25 more than the 19-serving tub but holds more than twice the protein, so every 25 g costs $1.15 less. If you drink one shake a day, the big tub lasts about six weeks; there is no good reason to buy the small one unless you are trying a flavor.
+          </p>
+
+          <p>
+            The 5 lb Naked Pea bag lasts about 11 weeks at one serving a day. Unflavored pea keeps well if you seal the bag and store it somewhere cool and dry, so freshness is not a reason to skip the big size. The case for a small bag is only to find out whether you can live with plain pea's earthy taste before you commit $58.
+          </p>
+        </div>
+
+        <div id="vs-whey" class="scroll-mt-24">
+          <h2 class="text-3xl font-black text-gray-900 mt-16 mb-6">
+            5. Plant vs Whey Price: Pea Was 49-61% Cheaper per Gram
+          </h2>
+
+          <p>
+            Most people assume plant protein is the premium choice and whey the budget one. Brand-site prices did not back that up. Naked Nutrition sells pea protein and whey in the same three bag sizes, so it gives a clean, same-day comparison.
+          </p>
+
+          <div class="overflow-hidden border border-gray-200 rounded-2xl my-8">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left">
+                <thead class="bg-gray-50 border-b border-gray-200">
+                  <tr>
+                    <th class="px-4 py-4 font-bold text-gray-600 text-sm">Naked Nutrition, Dec 21, 2026</th>
+                    <th class="px-4 py-4 font-bold text-gray-600 text-sm">Naked Pea (27 g a serving)</th>
+                    <th class="px-4 py-4 font-bold text-gray-600 text-sm">Naked Whey (25 g a serving)</th>
+                    <th class="px-4 py-4 font-bold text-gray-600 text-sm">Pea saves per gram</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="bg-white border-b border-gray-100">
+                    <td class="px-4 py-3"><strong class="text-gray-900">1 lb</strong></td>
+                    <td class="px-4 py-3">$19.99: $1.23 per 25 g</td>
+                    <td class="px-4 py-3">$37.99: $2.53 per 25 g</td>
+                    <td class="px-4 py-3 font-bold text-gray-900">51%</td>
+                  </tr>
+                  <tr class="bg-gray-50 border-b border-gray-100">
+                    <td class="px-4 py-3"><strong class="text-gray-900">2 lb</strong></td>
+                    <td class="px-4 py-3">$34.99: $1.08 per 25 g</td>
+                    <td class="px-4 py-3">$62.99: $2.10 per 25 g</td>
+                    <td class="px-4 py-3 font-bold text-gray-900">49%</td>
+                  </tr>
+                  <tr class="bg-white border-b border-gray-100">
+                    <td class="px-4 py-3"><strong class="text-gray-900">5 lb</strong></td>
+                    <td class="px-4 py-3">$57.99: $0.71 per 25 g</td>
+                    <td class="px-4 py-3">$139.99: $1.84 per 25 g</td>
+                    <td class="px-4 py-3 font-bold text-gray-900">61%</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <p>
+            Two caveats keep this honest. First, Naked's whey is grass-fed whey concentrate, a premium dairy product; the cheapest whey on our <a href="/whey-protein-price/">whey price</a> page was Optimum Nutrition's 10 lb tub at $1.61 per 25 g, and store-brand whey such as Kirkland has run under $1. Even so, plain pea in a big bag beat every name-brand whey we have priced. Second, plain pea and whey are not the same product to drink. Whey mixes smoother and tastes milder, and it has more leucine per gram, so some people use a slightly bigger scoop of pea to match it. Our <a href="/whey-vs-plant-protein/">whey vs plant protein</a> comparison covers the muscle-building side.
+          </p>
+
+          <p>
+            Flavored plant blends are a different story. At $1.35 to $3.33 per 25 g, Vega, OWYN, Transparent Labs, KOS and Orgain mostly cost about the same as, or more than, flavored name-brand whey. If you are choosing plant protein to save money, buy it plain and flavor it yourself.
+          </p>
+        </div>
+
+        <div id="certified" class="scroll-mt-24">
+          <h2 class="text-3xl font-black text-gray-900 mt-16 mb-6">
+            6. What a Certified Plant Powder Costs: From $1.70 per 25 g
+          </h2>
+
+          <p>
+            On December 21, 2026 we downloaded NSF's Certified for Sport product list and searched it for every brand on this page. A Certified for Sport listing means NSF checks the product for more than 280 substances banned in sport and confirms the label matches what is in the tub. It matters most if you are a tested athlete.
+          </p>
+
+          <div class="overflow-hidden border border-gray-200 rounded-2xl my-8">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left">
+                <thead class="bg-gray-50 border-b border-gray-200">
+                  <tr>
+                    <th class="px-4 py-4 font-bold text-gray-600 text-sm">Powder</th>
+                    <th class="px-4 py-4 font-bold text-gray-600 text-sm">NSF Certified for Sport (checked Dec 21, 2026)</th>
+                    <th class="px-4 py-4 font-bold text-gray-600 text-sm">Best price per 25 g today</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="bg-white border-b border-gray-100">
+                    <td class="px-4 py-3"><strong class="text-gray-900">Vega Performance Protein + Recovery</strong></td>
+                    <td class="px-4 py-3">Listed (Berry, Creamy Chocolate, Creamy Vanilla, Mocha, Peanut Butter)</td>
+                    <td class="px-4 py-3 font-bold text-gray-900">$1.70</td>
+                  </tr>
+                  <tr class="bg-gray-50 border-b border-gray-100">
+                    <td class="px-4 py-3"><strong class="text-gray-900">Naked Pea, Naked Rice</strong></td>
+                    <td class="px-4 py-3">No listing found</td>
+                    <td class="px-4 py-3">$0.71 / $0.99</td>
+                  </tr>
+                  <tr class="bg-white border-b border-gray-100">
+                    <td class="px-4 py-3"><strong class="text-gray-900">OWYN, KOS, Orgain, Transparent Labs Organic Vegan, Nutricost, Vega Essential</strong></td>
+                    <td class="px-4 py-3">No listing found</td>
+                    <td class="px-4 py-3">$1.35-$2.68</td>
+                  </tr>
+                  <tr class="bg-gray-50 border-b border-gray-100">
+                    <td class="px-4 py-3"><strong class="text-gray-900">Ritual Essential Protein 18+</strong></td>
+                    <td class="px-4 py-3">No NSF listing found; Informed Sport's own site describes it as Informed Sport certified, but its product search blocked our check, so we could not confirm the current listing</td>
+                    <td class="px-4 py-3">$4.17</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <p>
+            So a sport-certified plant powder costs about $1 more per 25 g than the cheapest uncertified one. Other plant powders on NSF's list that day, which we did not price, include Garden of Life's Organic Plant-Based Performance Protein, Ladder Premium Plant Protein, Momentous Plant Protein, Thorne Plant Protein and Bare Performance Nutrition Vegan Protein. If you are drug-tested, search NSF's database for the exact flavor before you buy; a listing for one flavor does not cover the others.
+          </p>
+
+          <p>
+            A sport certification is not a heavy-metal guarantee. Plant proteins come from crops that take up lead and cadmium from soil, and independent testing has repeatedly found more lead in plant powders than in whey on average. Our <a href="/best-protein-powder-without-heavy-metals/">protein powder without heavy metals</a> guide summarizes what Consumer Reports and the Clean Label Project found, brand by brand.
+          </p>
+        </div>
+
+        <div id="why" class="scroll-mt-24">
+          <h2 class="text-3xl font-black text-gray-900 mt-16 mb-6">
+            7. Why Plant Protein Costs What It Does: 4 Price Drivers
+          </h2>
+
+          <p>
+            The raw protein is cheap. Yellow peas are a commodity crop, and pea protein isolate is made by milling peas, dissolving the protein in water and drying it. That is why a single-ingredient bag can sell at well under a dollar per 25 g. What pushes most plant tubs to two or three times that price is everything that happens after.
+          </p>
+
+          <h3>Flavor and texture</h3>
+
+          <p>
+            Plain pea tastes earthy and can be gritty. Making it taste like a vanilla milkshake takes natural flavors, sweeteners such as stevia or monk fruit, gums, oils and often a second protein to smooth the texture. That is extra cost per tub, and extra powder per serving, which lowers the protein per scoop.
+          </p>
+
+          <h3>Organic sourcing</h3>
+
+          <p>
+            Organic pea and rice protein cost more to grow and certify. The three USDA Organic blends we priced ran $1.74 to $3.33 per 25 g. For many shoppers the organic seal is the point; just know it adds roughly a dollar per 25 g.
+          </p>
+
+          <h3>Add-ins</h3>
+
+          <p>
+            Greens, probiotics, digestive enzymes, vitamins, MCT oil, tart cherry and electrolytes all show up in plant tubs. Each one adds cost and takes space a protein would otherwise fill. KOS, for example, packs enzymes, vitamins and fiber into a 39 g serving that holds 20 g of protein.
+          </p>
+
+          <h3>Tub size and channel</h3>
+
+          <p>
+            The popular grocery plant brands mostly sell 10- to 20-serving tubs, the most expensive size per gram. Big bags are sold mainly online. Warehouse clubs are the exception: Costco sells Orgain in a 2.74 lb tub of about 27 servings, and our <a href="/costco-orgain-protein-powder/">Costco Orgain</a> guide shows how to turn its tag price into a cost per 25 g in one step.
+          </p>
+        </div>
+
+        <div id="pay-less" class="scroll-mt-24">
+          <h2 class="text-3xl font-black text-gray-900 mt-16 mb-6">
+            8. How to Pay Less for Plant Protein: 6 Rules
+          </h2>
+
+          <ol>
+            <li><strong>Buy plain and flavor it yourself.</strong> A 5 lb bag of plain pea at $0.71 per 25 g plus a banana, cocoa or a spoon of peanut butter is cheaper than any flavored tub we priced.</li>
+            <li><strong>Buy the biggest size you will finish.</strong> Big tubs saved 20% to 42% per gram on the same powder.</li>
+            <li><strong>Compare cost per 25 g, never tub price.</strong> The cheapest tub on the page, Vega Essential's 10 servings at $19.99, costs $2.00 per 25 g, almost three times the 5 lb pea bag.</li>
+            <li><strong>Skip add-ins you can get elsewhere.</strong> If you already eat greens or take a multivitamin, a protein that also carries them is a costly way to double up.</li>
+            <li><strong>Subscribe only if you would re-order anyway.</strong> Naked's subscription took 20% off; OWYN's took 15%. It is only a saving if you use the powder at that pace.</li>
+            <li><strong>Count your real scoop.</strong> If you use 1.5 servings of a 20 g powder to reach 30 g of protein, your real cost per shake is 50% higher than the label suggests.</li>
+          </ol>
+
+          <p>
+            For more ways to cut the bill across every protein type, our <a href="/best-cheap-protein-powder/">best cheap protein powder</a> guide ranks the lowest-cost options we have found, plant and dairy.
+          </p>
+        </div>
+
+        <div id="worth-it" class="scroll-mt-24">
+          <h2 class="text-3xl font-black text-gray-900 mt-16 mb-6">
+            9. Is Plant Protein Powder Worth the Price?
+          </h2>
+
+          <p>
+            If you avoid dairy, are vegan, or simply struggle to eat enough protein, yes. At $0.71 to $1.41 per 25 g, plain and basic flavored plant powders are cheaper per gram of protein than most protein bars, ready-to-drink shakes and many whole foods bought ready to eat.
+          </p>
+
+          <p>
+            The research also says pea protein does the job for muscle when the dose is right. In a 12-week trial of 161 men doing resistance training (Babault and colleagues, 2015, published in the Journal of the International Society of Sports Nutrition, with co-authors from the pea protein maker Roquette), 25 g of pea protein twice a day produced muscle-thickness gains with no significant difference from the same dose of whey. A smaller 2019 pilot study of 15 adults doing high-intensity functional training found similar outcomes for whey and pea on strength and body composition after 8 weeks.
+          </p>
+
+          <p>
+            It is not worth paying premium prices for if you already hit your protein target from food. At the prices here, one daily shake of Naked Pea from the 5 lb bag costs about $23 a month; one shake of KOS from the 28-serving tub costs about $64 a month, and one of Ritual about $100. Our <a href="/how-much-protein-do-i-need/">how much protein do I need</a> guide helps you work out whether you need a shake at all.
+          </p>
+        </div>
+
+        <div id="mistakes" class="scroll-mt-24 mt-16">
+          <h2 class="text-3xl font-black text-gray-900 mb-6">
+            10. Common Mistakes When Comparing Plant Protein Prices
+          </h2>
+
+          <div class="space-y-6 my-8">
+            <div class="bg-red-50 border border-red-100 rounded-2xl p-6">
+              <h3 class="text-lg font-bold text-red-900 mt-0 mb-2">Assuming plant protein costs more than whey</h3>
+              <p class="text-gray-700 text-sm m-0">Naked Pea was 49% to 61% cheaper per gram than Naked Whey in every size on December 21, 2026. Only the flavored, organic blends are dearer.</p>
+            </div>
+            <div class="bg-red-50 border border-red-100 rounded-2xl p-6">
+              <h3 class="text-lg font-bold text-red-900 mt-0 mb-2">Comparing per-serving prices across brands</h3>
+              <p class="text-gray-700 text-sm m-0">Servings here ran from 20 g to 30 g of protein. OWYN Pro Elite costs more a serving than OWYN's original powder but less per gram of protein.</p>
+            </div>
+            <div class="bg-red-50 border border-red-100 rounded-2xl p-6">
+              <h3 class="text-lg font-bold text-red-900 mt-0 mb-2">Buying the small tub out of habit</h3>
+              <p class="text-gray-700 text-sm m-0">Vega Performance's 19-serving tub costs $2.85 per 25 g; the 44-serving tub costs $1.70. Small tubs are for trying a flavor, not for daily use.</p>
+            </div>
+            <div class="bg-red-50 border border-red-100 rounded-2xl p-6">
+              <h3 class="text-lg font-bold text-red-900 mt-0 mb-2">Paying for organic to avoid heavy metals</h3>
+              <p class="text-gray-700 text-sm m-0">USDA Organic covers farming methods. It is not a test for lead or cadmium. Look for published batch results instead.</p>
+            </div>
+            <div class="bg-red-50 border border-red-100 rounded-2xl p-6">
+              <h3 class="text-lg font-bold text-red-900 mt-0 mb-2">Reading "third-party tested" as "certified"</h3>
+              <p class="text-gray-700 text-sm m-0">Only one powder we priced, Vega Performance Protein + Recovery, was on NSF's Certified for Sport list on December 21, 2026. A brand's own "tested" claim is not the same as a listing you can look up.</p>
+            </div>
+          </div>
+        </div>
+
+        <div id="faq" class="scroll-mt-24 mt-16">
+          <h2 class="text-3xl font-black text-gray-900 mb-6">
+            11. Plant Protein Price FAQ
+          </h2>
+          <div class="space-y-4">
+            {FAQS.map((f) => (
+              <details class="bg-gray-50 border border-gray-200 rounded-2xl p-6">
+                <summary><h3>{f.q}</h3></summary>
+                <p class="mt-4 text-gray-700">{f.a}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+
+        <div class="mt-16">
+          <h2 class="text-3xl font-black text-gray-900 mb-6">Related Plant Protein Guides</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <a href="/best-plant-based-protein-powder/" class="bg-gray-50 border border-gray-200 rounded-2xl p-6 hover:shadow-md transition-shadow no-underline group">
+              <p class="text-[#FF4500] font-black text-xs uppercase tracking-widest mb-2">Buyer's Guide</p>
+              <h3 class="text-gray-900 font-bold text-lg group-hover:text-[#1E90FF] transition-colors">Best Plant-Based Protein Powder</h3>
+              <p class="text-gray-500 text-sm mt-2">The plant powders ranked on taste, mixing, testing and price.</p>
+            </a>
+            <a href="/what-is-pea-protein/" class="bg-gray-50 border border-gray-200 rounded-2xl p-6 hover:shadow-md transition-shadow no-underline group">
+              <p class="text-[#FF4500] font-black text-xs uppercase tracking-widest mb-2">Question</p>
+              <h3 class="text-gray-900 font-bold text-lg group-hover:text-[#1E90FF] transition-colors">What Is Pea Protein?</h3>
+              <p class="text-gray-500 text-sm mt-2">How it is made, its amino acids, and what the studies found.</p>
+            </a>
+            <a href="/whey-vs-plant-protein/" class="bg-gray-50 border border-gray-200 rounded-2xl p-6 hover:shadow-md transition-shadow no-underline group">
+              <p class="text-[#FF4500] font-black text-xs uppercase tracking-widest mb-2">Comparison</p>
+              <h3 class="text-gray-900 font-bold text-lg group-hover:text-[#1E90FF] transition-colors">Whey vs Plant Protein</h3>
+              <p class="text-gray-500 text-sm mt-2">Which builds muscle better, gram for gram.</p>
+            </a>
+          </div>
+        </div>
+
+        <div class="mt-16 bg-gray-900 text-white rounded-2xl p-6 md:p-8">
+          <h2 class="text-2xl font-black text-white mb-4">The Bottom Line</h2>
+          <p class="text-gray-300 leading-relaxed mb-4">
+            Plant protein powder cost $0.71 to $4.17 per 25 g of protein at brand-site prices on December 21, 2026, about $0.76 to $3.42 a serving. Plain pea in a 5 lb bag was the cheapest protein on the page and 61% cheaper per gram than whey from the same brand. Organic, flavored blends in small tubs were the dearest.
+          </p>
+          <p class="text-gray-300 leading-relaxed mb-4">
+            For the lowest cost, buy plain pea in the biggest bag and flavor it yourself. For a ready-flavored shake, Vega Essential and OWYN Pro Elite were the best value per gram. If you are drug-tested, Vega Performance Protein + Recovery was the cheapest NSF-listed option at $1.70 per 25 g in its big tub. Whatever you buy, compare cost per 25 g, not tub price.
+          </p>
+        </div>
+
+        <MoreInCategory category="Plant and Vegan Protein" links={moreInCategory} />
+
+        <AuthorBio />
+      </div>
+    </div>
+  </article>
+</Layout>

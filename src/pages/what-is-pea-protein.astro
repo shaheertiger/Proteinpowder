@@ -1,0 +1,576 @@
+---
+import Layout from "../layouts/Layout.astro";
+import ArticleHeader from "../components/ArticleHeader.astro";
+import TableOfContents from "../components/TableOfContents.astro";
+import MoreInCategory from "../components/MoreInCategory.astro";
+import AuthorBio from "../components/AuthorBio.astro";
+import { AUTHORS, DEFAULT_AUTHOR, authorSchema } from "../data/authors";
+import { SITE_NAME, SITE_URL } from "../data/site";
+import { pageDates } from "../data/dates";
+
+const moreInCategory = [
+  { "title": "Best Pea Protein Powder", "url": "/best-pea-protein-powder/" },
+  { "title": "Plant Protein Powder Price", "url": "/plant-protein-powder-price/" },
+  { "title": "Best Plant-Based Protein Powder", "url": "/best-plant-based-protein-powder/" },
+  { "title": "Whey vs Plant Protein", "url": "/whey-vs-plant-protein/" },
+  { "title": "Best Brown Rice Protein Powder", "url": "/best-brown-rice-protein-powder/" },
+  { "title": "Best Soy Protein Powder", "url": "/best-soy-protein-powder/" },
+  { "title": "What Is Whey Protein?", "url": "/what-is-whey-protein/" },
+  { "title": "Best Dairy-Free Protein Powder", "url": "/best-dairy-free-protein-powder/" }
+];
+const author = AUTHORS[DEFAULT_AUTHOR];
+const dates = pageDates(Astro.url.pathname, { published: "2026-12-21", modified: "2026-12-21" });
+const title = "What Is Pea Protein? 80% Protein, 20-27 g a Scoop (2026)";
+const description =
+  "Pea protein is protein pulled from yellow peas: about 80% protein, 20-27 g a scoop, $0.71-$4.17 per 25 g (Dec 21, 2026). Amino acids, studies, side effects.";
+
+const CHECKED = "December 21, 2026";
+
+// Pea-based powders. Label figures from the brand listing on Dec 21, 2026 where it showed them,
+// otherwise from the label recorded in our product database (src/data/db/products.json).
+const LABELS = [
+  { name: "Naked Pea, Unflavored", serving: "30 g (2 scoops)", protein: 27, calories: 120, leucine: "2.5 g", source: "Brand listing", nsf: "Not listed" },
+  { name: "NOW Sports Pea Protein, Unflavored", serving: "33 g", protein: 24, calories: 120, leucine: "2.0 g", source: "Our database (label)", nsf: "Not listed" },
+  { name: "Blessed Plant-Based Protein (EHPlabs), Cookies & Cream", serving: "35.5 g", protein: 24, calories: 140, leucine: "Not stated", source: "Our database (label)", nsf: "Not listed" },
+  { name: "Nutricost Pea Protein Isolate, Milk Chocolate", serving: "1 scoop", protein: 23, calories: null, leucine: "Not stated", source: "Brand listing", nsf: "Not listed" },
+  { name: "Ritual Essential Protein Daily Shake 18+, Vanilla", serving: "31 g", protein: 20, calories: 120, leucine: "Not stated", source: "Our database (label)", nsf: "Not listed" },
+  { name: "Vega Protein + Supergreens, Creamy Vanilla", serving: "46 g", protein: 25, calories: 180, leucine: "Not stated", source: "Our database (label)", nsf: "Not listed" },
+];
+
+const FAQS = [
+  {
+    q: "what is pea protein",
+    a: "Pea protein is the protein extracted from dried yellow split peas, dried into a powder. A pea protein isolate is about 80% protein by weight (77-81% in a 2018 Maastricht University analysis), and a typical scoop gives 20-27 g of protein with almost no fat or sugar. It is dairy-free, soy-free and gluten-free, which makes it the base of most vegan protein powders. On December 21, 2026 plain pea cost $0.71-$1.23 per 25 g of protein at Naked Nutrition's site.",
+  },
+  {
+    q: "pea protein",
+    a: "Pea protein is a plant protein made from yellow peas. It has all nine essential amino acids but is low in methionine, and it has less leucine per gram than whey: the 2018 Maastricht analysis worked out that about 38 g of pea protein matches the leucine in 25 g of whey. Trials comparing it with whey during weight training have found similar muscle and strength gains.",
+  },
+  {
+    q: "is pea protein good for you",
+    a: "For most people, yes. It is a concentrated protein with little fat or sugar, it is free of the major allergens dairy, soy, egg and gluten, and trials have found it supports muscle gain about as well as whey when the dose is adequate. The cautions are lead and other heavy metals, which plant proteins tend to carry more of than whey, the sodium in some isolates, and possible reactions in people with legume or peanut allergies.",
+  },
+  {
+    q: "pea protein powder",
+    a: "Pea protein powder is pea protein isolate sold on its own or as the main protein in a flavored blend. Single-ingredient powders such as Naked Pea give 27 g of protein in a 30 g serving for 120 calories, per the brand's label. Flavored versions add sweetener, flavor and often rice protein, and usually give 20-25 g per serving. Our best pea protein powder guide ranks them.",
+  },
+  {
+    q: "pea protein isolate",
+    a: "Pea protein isolate is pea protein with most of the starch and fiber removed, leaving about 80% protein by weight. It is the form used in almost every protein powder. Pea protein concentrate is less refined, with more carbohydrate and fiber and less protein per gram. Textured pea protein is a different product used in meat substitutes, not in shakes.",
+  },
+  {
+    q: "naked pea",
+    a: "Naked Pea is Naked Nutrition's single-ingredient yellow pea protein powder. Per the brand's listing on December 21, 2026, a 30 g serving gives 27 g of protein, 120 calories and about 2.5 g of leucine. It cost $19.99 for 1 lb, $34.99 for 2 lb and $57.99 for 5 lb (76 servings), or $0.71 per 25 g of protein in the biggest bag. We found no NSF Certified for Sport listing for it.",
+  },
+  {
+    q: "sports pea protein leucine 24 g informed sport",
+    a: "NOW Sports Pea Protein lists 24 g of protein and about 2.0 g of leucine per 33 g scoop, per the label in our database; our database records an Informed Sport claim for it, but Informed Sport's product search blocked our check on December 21, 2026, so we could not confirm a current listing. To reach the roughly 2.5-2.7 g of leucine in a 25 g whey serving, use about 1.3 scoops.",
+  },
+  {
+    q: "monash protein powders sweeteners polyols pea protein isolate fodmap",
+    a: "Monash University once listed pea protein as low FODMAP at a small serving, but later testing found results varied by brand, so a pea protein powder is uncertain unless the finished product carries Monash or FODMAP Friendly certification. Check flavored powders for polyol sweeteners such as sorbitol, xylitol, erythritol, maltitol or mannitol, which are high-FODMAP. Our low-FODMAP protein guide lists certified options.",
+  },
+  {
+    q: "plant protein",
+    a: "Plant protein is protein from plants: peas, soy, rice, hemp, pumpkin seed, fava bean, potato and others. In protein powders, pea is the most common because it is about 80% protein as an isolate, mixes reasonably well and has more lysine than most plant proteins. Soy and potato are the other complete, leucine-rich options; rice and hemp are usually blended with pea.",
+  },
+  {
+    q: "vegan protein",
+    a: "Vegan protein means protein with no animal ingredients. In powders it is almost always pea, alone or blended with rice, pumpkin seed, hemp or fava bean. Plain pea isolate cost $0.71-$1.23 per 25 g of protein on December 21, 2026; flavored vegan blends ran about $1.35-$4.17, per our plant protein price guide.",
+  },
+];
+
+const schema = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
+        { "@type": "ListItem", position: 2, name: "Plant and Vegan Protein", item: `${SITE_URL}/plant-protein-powder/` },
+        { "@type": "ListItem", position: 3, name: "What Is Pea Protein?", item: `${SITE_URL}/what-is-pea-protein/` },
+      ],
+    },
+    {
+      "@type": "FAQPage",
+      mainEntity: FAQS.map((f) => ({
+        "@type": "Question",
+        name: f.q,
+        acceptedAnswer: { "@type": "Answer", text: f.a },
+      })),
+    },
+    {
+      "@type": "Article",
+      headline: title,
+      author: authorSchema(),
+      datePublished: dates.published,
+      dateModified: dates.modified,
+      publisher: { "@type": "Organization", name: SITE_NAME, url: SITE_URL },
+    },
+  ],
+};
+---
+
+<Layout
+  title={title}
+  description={description}
+  ogType="article"
+  article={{
+    publishedTime: dates.published,
+    modifiedTime: dates.modified,
+    author: author.name,
+    section: "Plant and Vegan Protein",
+    tags: [
+      "what is pea protein",
+      "pea protein",
+      "is pea protein good for you",
+      "pea protein isolate",
+      "pea protein side effects"
+    ],
+  }}
+  jsonLd={schema}
+>
+  <article class="relative overflow-hidden">
+    <ArticleHeader kicker={"Question"} badge={"Updated December 2026"} author={author} dates={dates} label="How we checked" mobileAd={false}>
+      <Fragment slot="title">What Is Pea Protein?</Fragment>
+      What pea protein is, how it is made, what a scoop contains, how it compares with whey on amino acids, what the trials found, and who should be careful with it.
+    </ArticleHeader>
+
+    <TableOfContents>
+      <a href="#short-answer">The Short Answer</a>
+      <a href="#one-number">The One Number That Matters</a>
+      <a href="#made">How Pea Protein Is Made</a>
+      <a href="#labels">What a Scoop Contains</a>
+      <a href="#amino-acids">Is Pea Protein Complete?</a>
+      <a href="#research">What the Research Says</a>
+      <a href="#good-for-you">Is Pea Protein Good for You?</a>
+      <a href="#compare">Pea vs Whey, Soy and Rice</a>
+      <a href="#how-to-use">How Much to Use and How</a>
+      <a href="#mistakes">Common Mistakes</a>
+      <a href="#faq">FAQ</a>
+    </TableOfContents>
+
+    <div class="max-w-3xl mx-auto px-4 pb-16 lg:pb-24">
+      <div class="prose prose-lg prose-blue max-w-none text-gray-700 leading-relaxed">
+        <p class="lede">
+          Pea protein is the protein extracted from dried yellow peas and dried into a powder. As an isolate it is about 80% protein by weight, a typical scoop gives 20 to 27 g of protein, and plain pea cost $0.71 to $1.23 per 25 g of protein on December 21, 2026. The thing most people get wrong: pea protein is not an "incomplete" protein. It has all nine essential amino acids; it is just lower in leucine and methionine than whey, so you need a slightly bigger scoop, about 38 g, to match 25 g of whey.
+        </p>
+
+        <p class="text-sm text-gray-500 border-l-4 border-gray-200 pl-4">
+          How we checked: the amino acid and protein-content figures come from a 2018 Maastricht University analysis of commercial plant protein isolates (Gorissen and colleagues, Amino Acids), read in full on PubMed Central. The trial results come from the published abstracts of the studies named, each checked on PubMed on {CHECKED}. Label figures come from each brand's listing that day or, where marked, from the label recorded in our product database. Certification status comes from NSF's Certified for Sport list, downloaded and searched that day. We did not buy, taste or lab-test these powders. This is general information, not medical advice; talk to your doctor or a dietitian about allergies, kidney disease or other conditions. This page may link to retailers and we may earn a commission, which never changes what we say.
+        </p>
+
+        <div id="short-answer" class="scroll-mt-24">
+          <h2 class="text-3xl font-black text-gray-900 mt-16 mb-6">
+            1. What Is Pea Protein? The Short Answer in 5 Facts
+          </h2>
+
+          <ol>
+            <li><strong>It comes from yellow split peas,</strong> the same dried peas used for soup, not green garden peas.</li>
+            <li><strong>It is about 80% protein</strong> as an isolate. The 2018 Maastricht analysis measured 77% to 81% across three commercial pea isolates.</li>
+            <li><strong>A scoop gives 20 to 27 g of protein.</strong> Single-ingredient powders sit at the top of that range; flavored blends at the bottom.</li>
+            <li><strong>It is dairy-free, soy-free and gluten-free,</strong> which is why it is the base of most vegan and allergy-friendly protein powders.</li>
+            <li><strong>It builds muscle about as well as whey</strong> in the trials that compared them, as long as the dose is big enough.</li>
+          </ol>
+
+          <p>
+            Pea protein is the most common protein in plant-based powders. Of the 17 plant powder sizes we priced for our <a href="/plant-protein-powder-price/">plant protein powder price</a> guide, every one was pea or pea-led, except Naked's brown rice. If you are looking for a pea powder to buy, our <a href="/best-pea-protein-powder/">best pea protein powder</a> guide ranks them; this page explains what you are buying.
+          </p>
+        </div>
+
+        <div id="one-number" class="scroll-mt-24">
+          <h2 class="text-3xl font-black text-gray-900 mt-16 mb-6">
+            2. The One Number That Matters: 38 g of Pea Matches 25 g of Whey
+          </h2>
+
+          <p>
+            The amino acid leucine is the main trigger for muscle building after a meal. A 25 g serving of whey carries about 2.7 g of it. The Maastricht researchers worked out how much of each plant protein you need to get the same 2.7 g of leucine. For pea it was <strong>38 g of protein</strong>, or about 48 g of pea protein powder. Brown rice needed 37 g, soy 40 g and hemp 54 g.
+          </p>
+
+          <p>
+            In practice that means a pea shake should be about 50% bigger than a whey shake if you want the same leucine dose. Naked Pea's label is a useful check: its 30 g serving lists 27 g of protein and about 2.5 g of leucine, so one serving gets you close to a whey-matched dose. A flavored blend with 20 g of protein a serving will not; you would need one and a half to two servings.
+          </p>
+
+          <p>
+            This is why the cost per gram of protein matters even more for pea than for whey. A cheap pea powder you use 1.5 scoops of can still beat a dear one at one scoop, but a $3-per-serving flavored tub at 1.5 servings is a $4.50 shake.
+          </p>
+        </div>
+
+        <div id="made" class="scroll-mt-24">
+          <h2 class="text-3xl font-black text-gray-900 mt-16 mb-6">
+            3. How Pea Protein Is Made: 4 Steps From Pea to Powder
+          </h2>
+
+          <p>
+            Most pea protein isolate is made by a wet process that separates the protein from the starch and fiber in water. The details vary by manufacturer, but the outline is the same.
+          </p>
+
+          <ol>
+            <li><strong>Dehulling and milling.</strong> Dried yellow peas are dehulled and ground into flour.</li>
+            <li><strong>Dissolving.</strong> The flour is mixed with water, usually at a slightly alkaline pH, which dissolves the protein. Starch and fiber are separated off, often by centrifuge.</li>
+            <li><strong>Precipitation.</strong> The pH is lowered until the protein clumps together and settles out. It is washed and neutralized.</li>
+            <li><strong>Drying.</strong> The protein curd is spray-dried into the fine, pale powder sold as pea protein isolate.</li>
+          </ol>
+
+          <h3>Isolate, concentrate and textured pea protein</h3>
+
+          <p>
+            <strong>Pea protein isolate</strong> is the wet-processed form above, about 80% protein. It is what nearly every protein powder uses. <strong>Pea protein concentrate</strong> is made by air-classifying pea flour, separating lighter protein-rich particles from heavier starch; it is roughly half protein and has more carbohydrate and fiber. <strong>Textured pea protein</strong> is extruded into chunks and used in meat substitutes. If a powder label says only "pea protein", it is almost always isolate.
+          </p>
+
+          <h3>Why it tastes earthy</h3>
+
+          <p>
+            Peas carry flavor compounds that survive processing, which is why plain pea protein tastes beany or earthy and can feel slightly gritty. Brands mask it with cocoa, vanilla, sweeteners and gums, or blend pea with rice protein to change the texture. If you buy unflavored pea, plan to blend it into a smoothie rather than shake it with water.
+          </p>
+        </div>
+
+        <div id="labels" class="scroll-mt-24">
+          <h2 class="text-3xl font-black text-gray-900 mt-16 mb-6">
+            4. What a Scoop of Pea Protein Contains: 6 Labels
+          </h2>
+
+          <p>
+            The table compares six pea-based powders. Single-ingredient powders give the most protein per gram of powder; flavored ones give less because flavor, sweetener and added nutrients take up space in the scoop.
+          </p>
+
+          <div class="overflow-hidden border border-gray-200 rounded-2xl my-8">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left">
+                <thead class="bg-gray-50 border-b border-gray-200">
+                  <tr>
+                    <th class="px-4 py-4 font-bold text-gray-600 text-sm">Powder</th>
+                    <th class="px-4 py-4 font-bold text-gray-600 text-sm">Serving</th>
+                    <th class="px-4 py-4 font-bold text-gray-600 text-sm">Protein</th>
+                    <th class="px-4 py-4 font-bold text-gray-600 text-sm">Calories</th>
+                    <th class="px-4 py-4 font-bold text-gray-600 text-sm">Leucine</th>
+                    <th class="px-4 py-4 font-bold text-gray-600 text-sm">NSF Sport (Dec 21)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {LABELS.map((l, i) => (
+                    <tr class={`${i % 2 ? "bg-gray-50" : "bg-white"} border-b border-gray-100`}>
+                      <td class="px-4 py-3"><strong class="text-gray-900">{l.name}</strong><span class="block text-xs text-gray-500">{l.source}</span></td>
+                      <td class="px-4 py-3">{l.serving}</td>
+                      <td class="px-4 py-3 font-bold text-gray-900">{l.protein} g</td>
+                      <td class="px-4 py-3">{l.calories ? l.calories : "Not stated"}</td>
+                      <td class="px-4 py-3">{l.leucine}</td>
+                      <td class="px-4 py-3">{l.nsf}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <p>
+            None of these six pea powders was on NSF's Certified for Sport list on December 21, 2026. The plant powders that were listed that day were mostly pea-led blends: Vega Performance Protein + Recovery, Garden of Life's Organic Plant-Based Performance Protein, Ladder Premium Plant Protein, Momentous Plant Protein, Thorne Plant Protein and Bare Performance Nutrition Vegan Protein. If you are a drug-tested athlete, search NSF's database for the exact product and flavor before you buy.
+          </p>
+
+          <h3>Sodium is the number to check</h3>
+
+          <p>
+            Pea protein isolate can carry a noticeable amount of sodium from the processing, and flavored powders add salt for taste. Among the labels in our database, Blessed lists 640 mg of sodium per serving and NOW Sports Pea 320 mg, while Naked Pea lists 110 mg. If you watch your salt intake, compare the sodium line, not just the protein.
+          </p>
+        </div>
+
+        <div id="amino-acids" class="scroll-mt-24">
+          <h2 class="text-3xl font-black text-gray-900 mt-16 mb-6">
+            5. Is Pea Protein a Complete Protein? Yes, but Low in Methionine
+          </h2>
+
+          <p>
+            A "complete" protein has all nine essential amino acids in useful amounts. Pea has all nine. The Maastricht analysis found that pea, soy, brown rice, corn and potato isolates all met the World Health Organization's essential amino acid requirements. Pea's weak spot is methionine, a sulfur-containing amino acid, and to a lesser extent leucine.
+          </p>
+
+          <div class="overflow-hidden border border-gray-200 rounded-2xl my-8">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left">
+                <thead class="bg-gray-50 border-b border-gray-200">
+                  <tr>
+                    <th class="px-4 py-4 font-bold text-gray-600 text-sm">Per 100 g of protein (Gorissen 2018)</th>
+                    <th class="px-4 py-4 font-bold text-gray-600 text-sm">Pea</th>
+                    <th class="px-4 py-4 font-bold text-gray-600 text-sm">Brown rice</th>
+                    <th class="px-4 py-4 font-bold text-gray-600 text-sm">Soy</th>
+                    <th class="px-4 py-4 font-bold text-gray-600 text-sm">Whey</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="bg-white border-b border-gray-100">
+                    <td class="px-4 py-3"><strong class="text-gray-900">Essential amino acids</strong></td>
+                    <td class="px-4 py-3">30%</td>
+                    <td class="px-4 py-3">28%</td>
+                    <td class="px-4 py-3">27%</td>
+                    <td class="px-4 py-3">43%</td>
+                  </tr>
+                  <tr class="bg-gray-50 border-b border-gray-100">
+                    <td class="px-4 py-3"><strong class="text-gray-900">Lysine</strong></td>
+                    <td class="px-4 py-3 font-bold text-gray-900">5.9%</td>
+                    <td class="px-4 py-3">2.4%</td>
+                    <td class="px-4 py-3">4.6%</td>
+                    <td class="px-4 py-3">About 7% (animal proteins on average)</td>
+                  </tr>
+                  <tr class="bg-white border-b border-gray-100">
+                    <td class="px-4 py-3"><strong class="text-gray-900">Methionine</strong></td>
+                    <td class="px-4 py-3 font-bold text-gray-900">0.4%</td>
+                    <td class="px-4 py-3">Higher than pea</td>
+                    <td class="px-4 py-3">0.4%</td>
+                    <td class="px-4 py-3">About 2.5% (animal proteins on average)</td>
+                  </tr>
+                  <tr class="bg-gray-50 border-b border-gray-100">
+                    <td class="px-4 py-3"><strong class="text-gray-900">Protein needed to match 25 g whey's leucine</strong></td>
+                    <td class="px-4 py-3 font-bold text-gray-900">38 g</td>
+                    <td class="px-4 py-3">37 g</td>
+                    <td class="px-4 py-3">40 g</td>
+                    <td class="px-4 py-3">25 g</td>
+                  </tr>
+                  <tr class="bg-white border-b border-gray-100">
+                    <td class="px-4 py-3"><strong class="text-gray-900">Protein content of the isolate</strong></td>
+                    <td class="px-4 py-3">77-81%</td>
+                    <td class="px-4 py-3">79%</td>
+                    <td class="px-4 py-3">61-91%</td>
+                    <td class="px-4 py-3">72-84%</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <p>
+            The table shows why pea and rice are so often sold together. Pea is high in lysine and low in methionine; rice is the reverse. The Maastricht authors noted that combining a lysine-poor protein such as rice, corn or hemp with a methionine-poor one such as pea or soy, roughly 50/50, gives a blend with a more complete amino acid profile. That is the logic behind most pea-and-rice powders.
+          </p>
+
+          <p>
+            For a single shake it matters less than marketing suggests. Your body pools amino acids from everything you eat during the day, so if you eat grains, nuts, seeds or any animal food, the methionine in a pea shake is not a real gap. It matters more for leucine per shake, which is why the scoop size in section 2 is the number to act on.
+          </p>
+        </div>
+
+        <div id="research" class="scroll-mt-24">
+          <h2 class="text-3xl font-black text-gray-900 mt-16 mb-6">
+            6. What the Research Says: 3 Studies Worth Knowing
+          </h2>
+
+          <h3>Pea vs whey for muscle: no significant difference (2015)</h3>
+
+          <p>
+            The biggest head-to-head trial gave 161 men aged 18 to 35 a 12-week upper-body weight training program and 25 g of pea protein, whey protein or a placebo twice a day (Babault and colleagues, Journal of the International Society of Sports Nutrition, 2015). Biceps thickness rose in all groups. Among the weakest men at the start, pea produced a significantly bigger gain than placebo (20.2% vs 8.6%), and the authors found no difference between the pea and whey groups. Strength rose with time with no difference between groups. Three co-authors worked for Roquette, which makes the pea protein used, so weigh it accordingly.
+          </p>
+
+          <h3>Pea vs whey in functional training: similar results (2019)</h3>
+
+          <p>
+            A small pilot study at Lipscomb University gave 15 adults doing high-intensity functional training (CrossFit-style workouts) 24 g of whey or pea before and after training for 8 weeks (Banaszek and colleagues, Sports, 2019). Both groups got stronger in the squat and deadlift, and there were no differences between groups on any measure, including body composition and muscle thickness. With only 7 or 8 people per group it cannot rule out a small difference, but it points the same way as the larger trial.
+          </p>
+
+          <h3>Amino acid content of plant isolates (2018)</h3>
+
+          <p>
+            The Maastricht analysis (Gorissen and colleagues, Amino Acids, 2018) measured the amino acids in commercial isolates of 10 plant proteins and 5 animal proteins. It is the source of the 80% protein content, the 30% essential amino acid figure and the 38 g leucine-matched dose quoted on this page. Its conclusion was that plant proteins differ widely, and that blends of plant proteins, or of plant and animal proteins, can come close to the profile of animal proteins.
+          </p>
+
+          <p>
+            Taken together, the evidence says pea protein is a reasonable substitute for whey for building muscle, with the caveat that you should dose it by leucine rather than by scoop. Our <a href="/whey-vs-plant-protein/">whey vs plant protein</a> comparison goes deeper into the muscle side.
+          </p>
+        </div>
+
+        <div id="good-for-you" class="scroll-mt-24">
+          <h2 class="text-3xl font-black text-gray-900 mt-16 mb-6">
+            7. Is Pea Protein Good for You? 4 Benefits and 5 Cautions
+          </h2>
+
+          <h3>Benefits</h3>
+
+          <ul>
+            <li><strong>Concentrated protein, little else.</strong> Naked Pea's label lists 27 g of protein in 120 calories with 0.5 g of fat.</li>
+            <li><strong>Free of the big allergens.</strong> No dairy, soy, egg or gluten, so it suits people who avoid any of those.</li>
+            <li><strong>Supports muscle gain about as well as whey</strong> in the trials above, at an adequate dose.</li>
+            <li><strong>Cheap in plain form.</strong> Plain pea was $0.71 per 25 g of protein in a 5 lb bag on December 21, 2026, cheaper than any name-brand whey we have priced.</li>
+          </ul>
+
+          <h3>Cautions</h3>
+
+          <ul>
+            <li><strong>Heavy metals.</strong> Plants take up lead and cadmium from soil, and independent testing has repeatedly found more lead in plant protein powders than in whey on average. Look for brands that publish batch results. Our <a href="/best-protein-powder-without-heavy-metals/">protein powder without heavy metals</a> guide covers what Consumer Reports and the Clean Label Project found.</li>
+            <li><strong>Legume and peanut allergies.</strong> Peas and peanuts are both legumes, and some people with a peanut allergy react to pea protein. Pea is not one of the major allergens US labels must declare, so read ingredient lists. Ask an allergist before trying it if you have a legume allergy.</li>
+            <li><strong>Digestion.</strong> Isolates have most of the fermentable carbohydrate removed, but some people still get gas or bloating. Monash University's results for pea protein have varied by brand, so it is not reliably low-FODMAP unless the product is certified. Our <a href="/best-low-fodmap-protein-powder/">low-FODMAP protein powder</a> guide lists certified options.</li>
+            <li><strong>Sodium.</strong> Some pea isolates and flavored blends carry 300 to 640 mg per serving, per the labels in our database.</li>
+            <li><strong>Kidney disease.</strong> Any protein powder adds to your daily protein load. If you have kidney disease, ask your doctor how much protein is right for you before adding a shake.</li>
+          </ul>
+
+          <p>
+            For healthy adults, pea protein is a food, not a drug. Its health effects come down to what it replaces in your diet and how much total protein you eat. Our <a href="/how-much-protein-do-i-need/">how much protein do I need</a> guide helps you set a daily target.
+          </p>
+        </div>
+
+        <div id="compare" class="scroll-mt-24">
+          <h2 class="text-3xl font-black text-gray-900 mt-16 mb-6">
+            8. Pea Protein vs Whey, Soy and Rice: How It Stacks Up
+          </h2>
+
+          <div class="overflow-hidden border border-gray-200 rounded-2xl my-8">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left">
+                <thead class="bg-gray-50 border-b border-gray-200">
+                  <tr>
+                    <th class="px-4 py-4 font-bold text-gray-600 text-sm">Factor</th>
+                    <th class="px-4 py-4 font-bold text-gray-600 text-sm">Pea</th>
+                    <th class="px-4 py-4 font-bold text-gray-600 text-sm">Whey</th>
+                    <th class="px-4 py-4 font-bold text-gray-600 text-sm">Soy</th>
+                    <th class="px-4 py-4 font-bold text-gray-600 text-sm">Brown rice</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="bg-white border-b border-gray-100">
+                    <td class="px-4 py-3"><strong class="text-gray-900">Dairy-free</strong></td>
+                    <td class="px-4 py-3">Yes</td>
+                    <td class="px-4 py-3">No</td>
+                    <td class="px-4 py-3">Yes</td>
+                    <td class="px-4 py-3">Yes</td>
+                  </tr>
+                  <tr class="bg-gray-50 border-b border-gray-100">
+                    <td class="px-4 py-3"><strong class="text-gray-900">Major allergen</strong></td>
+                    <td class="px-4 py-3">No (legume)</td>
+                    <td class="px-4 py-3">Yes (milk)</td>
+                    <td class="px-4 py-3">Yes (soy)</td>
+                    <td class="px-4 py-3">No</td>
+                  </tr>
+                  <tr class="bg-white border-b border-gray-100">
+                    <td class="px-4 py-3"><strong class="text-gray-900">Protein to match 25 g whey's leucine</strong></td>
+                    <td class="px-4 py-3">38 g</td>
+                    <td class="px-4 py-3">25 g</td>
+                    <td class="px-4 py-3">40 g</td>
+                    <td class="px-4 py-3">37 g</td>
+                  </tr>
+                  <tr class="bg-gray-50 border-b border-gray-100">
+                    <td class="px-4 py-3"><strong class="text-gray-900">Weak amino acid</strong></td>
+                    <td class="px-4 py-3">Methionine</td>
+                    <td class="px-4 py-3">None</td>
+                    <td class="px-4 py-3">Methionine</td>
+                    <td class="px-4 py-3">Lysine</td>
+                  </tr>
+                  <tr class="bg-white border-b border-gray-100">
+                    <td class="px-4 py-3"><strong class="text-gray-900">Plain, per 25 g (Naked, Dec 21, 2026, 5 lb)</strong></td>
+                    <td class="px-4 py-3 font-bold text-gray-900">$0.71</td>
+                    <td class="px-4 py-3">$1.84</td>
+                    <td class="px-4 py-3">Not priced</td>
+                    <td class="px-4 py-3">$0.99</td>
+                  </tr>
+                  <tr class="bg-gray-50 border-b border-gray-100">
+                    <td class="px-4 py-3"><strong class="text-gray-900">Taste and texture</strong></td>
+                    <td class="px-4 py-3">Earthy, slightly gritty</td>
+                    <td class="px-4 py-3">Mild, smooth</td>
+                    <td class="px-4 py-3">Mild, beany</td>
+                    <td class="px-4 py-3">Chalky, grainy</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <p>
+            Whey is the most efficient protein per gram, but pea closes most of the gap with a bigger scoop, costs less in plain form and avoids dairy. Soy is the other complete, leucine-rich plant option, but soy is a major allergen and some people avoid it for that reason; see our <a href="/best-soy-protein-powder/">best soy protein powder</a> guide. Brown rice is rarely used alone because of its low lysine, but it pairs well with pea. For a fuller look at whey, see <a href="/what-is-whey-protein/">what is whey protein</a>.
+          </p>
+        </div>
+
+        <div id="how-to-use" class="scroll-mt-24">
+          <h2 class="text-3xl font-black text-gray-900 mt-16 mb-6">
+            9. How Much Pea Protein to Use, and 4 Ways to Use It
+          </h2>
+
+          <p>
+            Aim for about 30 to 40 g of pea protein per shake if your goal is muscle, which matches the leucine in a standard whey serving. That is one serving of a 27 g single-ingredient powder plus a little extra, or about one and a half to two servings of a 20 g flavored blend. If your goal is simply to eat more protein during the day, any amount counts toward your total.
+          </p>
+
+          <ol>
+            <li><strong>Blended smoothie.</strong> Plain pea works best blended with frozen banana, berries, cocoa or peanut butter, which hide the earthy taste. Shaking it with water alone is where most people give up on it.</li>
+            <li><strong>Oats and porridge.</strong> Stir a scoop into cooked oats after cooking, with a splash of extra milk; it thickens the bowl.</li>
+            <li><strong>Baking.</strong> Pea protein holds moisture differently from flour. Swap no more than about a quarter of the flour for it in muffins or pancakes, and add a little extra liquid.</li>
+            <li><strong>Savory dishes.</strong> Unflavored pea can be whisked into soups, sauces or mashed potatoes for a protein boost without sweetness.</li>
+          </ol>
+
+          <p>
+            Timing matters less than total daily protein. Take it when it is most convenient: after training, with breakfast, or as a snack between meals. If you are not sure whether you need a shake at all, start with your daily target and see how close your meals already get you.
+          </p>
+        </div>
+
+        <div id="mistakes" class="scroll-mt-24 mt-16">
+          <h2 class="text-3xl font-black text-gray-900 mb-6">
+            10. Common Mistakes With Pea Protein
+          </h2>
+
+          <div class="space-y-6 my-8">
+            <div class="bg-red-50 border border-red-100 rounded-2xl p-6">
+              <h3 class="text-lg font-bold text-red-900 mt-0 mb-2">Calling it incomplete</h3>
+              <p class="text-gray-700 text-sm m-0">Pea has all nine essential amino acids. It is low in methionine, which the rest of your diet easily covers.</p>
+            </div>
+            <div class="bg-red-50 border border-red-100 rounded-2xl p-6">
+              <h3 class="text-lg font-bold text-red-900 mt-0 mb-2">Dosing it like whey</h3>
+              <p class="text-gray-700 text-sm m-0">About 38 g of pea protein matches the leucine in 25 g of whey. A 20 g flavored serving is a light dose for muscle building.</p>
+            </div>
+            <div class="bg-red-50 border border-red-100 rounded-2xl p-6">
+              <h3 class="text-lg font-bold text-red-900 mt-0 mb-2">Assuming plant means clean</h3>
+              <p class="text-gray-700 text-sm m-0">Plant powders have tested higher in lead than whey on average. Organic is not a heavy-metal test; look for published batch results.</p>
+            </div>
+            <div class="bg-red-50 border border-red-100 rounded-2xl p-6">
+              <h3 class="text-lg font-bold text-red-900 mt-0 mb-2">Ignoring a peanut or legume allergy</h3>
+              <p class="text-gray-700 text-sm m-0">Some people with peanut allergy react to pea. Pea is not a declared major allergen in the US, so check the ingredients and ask an allergist.</p>
+            </div>
+            <div class="bg-red-50 border border-red-100 rounded-2xl p-6">
+              <h3 class="text-lg font-bold text-red-900 mt-0 mb-2">Paying flavored-blend prices for plain protein</h3>
+              <p class="text-gray-700 text-sm m-0">Plain pea was $0.71 per 25 g in a 5 lb bag on December 21, 2026; flavored pea blends ran $1.35 to $4.17. Flavor it yourself to save.</p>
+            </div>
+          </div>
+        </div>
+
+        <div id="faq" class="scroll-mt-24 mt-16">
+          <h2 class="text-3xl font-black text-gray-900 mb-6">
+            11. Pea Protein FAQ
+          </h2>
+          <div class="space-y-4">
+            {FAQS.map((f) => (
+              <details class="bg-gray-50 border border-gray-200 rounded-2xl p-6">
+                <summary><h3>{f.q}</h3></summary>
+                <p class="mt-4 text-gray-700">{f.a}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+
+        <div class="mt-16">
+          <h2 class="text-3xl font-black text-gray-900 mb-6">Related Plant Protein Guides</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <a href="/best-pea-protein-powder/" class="bg-gray-50 border border-gray-200 rounded-2xl p-6 hover:shadow-md transition-shadow no-underline group">
+              <p class="text-[#FF4500] font-black text-xs uppercase tracking-widest mb-2">Buyer's Guide</p>
+              <h3 class="text-gray-900 font-bold text-lg group-hover:text-[#1E90FF] transition-colors">Best Pea Protein Powder</h3>
+              <p class="text-gray-500 text-sm mt-2">Pea isolates and blends ranked on protein, testing and cost.</p>
+            </a>
+            <a href="/plant-protein-powder-price/" class="bg-gray-50 border border-gray-200 rounded-2xl p-6 hover:shadow-md transition-shadow no-underline group">
+              <p class="text-[#FF4500] font-black text-xs uppercase tracking-widest mb-2">Cost Guide</p>
+              <h3 class="text-gray-900 font-bold text-lg group-hover:text-[#1E90FF] transition-colors">Plant Protein Powder Price</h3>
+              <p class="text-gray-500 text-sm mt-2">17 plant powder sizes priced per 25 g of protein.</p>
+            </a>
+            <a href="/best-plant-based-protein-powder/" class="bg-gray-50 border border-gray-200 rounded-2xl p-6 hover:shadow-md transition-shadow no-underline group">
+              <p class="text-[#FF4500] font-black text-xs uppercase tracking-widest mb-2">Buyer's Guide</p>
+              <h3 class="text-gray-900 font-bold text-lg group-hover:text-[#1E90FF] transition-colors">Best Plant-Based Protein Powder</h3>
+              <p class="text-gray-500 text-sm mt-2">The plant powders worth buying, ranked.</p>
+            </a>
+          </div>
+        </div>
+
+        <div class="mt-16 bg-gray-900 text-white rounded-2xl p-6 md:p-8">
+          <h2 class="text-2xl font-black text-white mb-4">The Bottom Line</h2>
+          <p class="text-gray-300 leading-relaxed mb-4">
+            Pea protein is protein extracted from yellow peas: about 80% protein as an isolate, 20 to 27 g a scoop, dairy-, soy- and gluten-free, and $0.71 to $1.23 per 25 g in plain form on December 21, 2026. It has all nine essential amino acids, is rich in lysine and low in methionine, and has less leucine per gram than whey.
+          </p>
+          <p class="text-gray-300 leading-relaxed mb-4">
+            Trials have found it builds muscle about as well as whey when the dose is right, so use about 38 g of protein per shake rather than 25 g. Watch the sodium line, choose brands that publish heavy-metal results, and check with an allergist if you react to peanuts or other legumes.
+          </p>
+        </div>
+
+        <MoreInCategory category="Plant and Vegan Protein" links={moreInCategory} />
+
+        <AuthorBio />
+      </div>
+    </div>
+  </article>
+</Layout>
