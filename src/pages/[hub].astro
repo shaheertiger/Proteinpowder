@@ -1,0 +1,107 @@
+---
+// Topic hubs: one index page per topic in data/topics.json, listing every page
+// in the topic grouped by type (buyer's guides, cost guides, how-tos, questions,
+// reviews, comparisons). Add a page to its topic in data/topics.json and it
+// appears here, in the page's "Everything Else" block and in the sitemap.
+import Layout from "../layouts/Layout.astro";
+import { SITE_NAME, SITE_URL } from "../data/site";
+import { TOPICS, groupedPages, pageMeta, topicBySlug, type Topic } from "../lib/topics";
+
+export function getStaticPaths() {
+  return TOPICS.map((topic) => ({
+    params: { hub: topic.hub.replace(/^\/|\/$/g, "") },
+    props: { topic },
+  }));
+}
+
+interface Props {
+  topic: Topic;
+}
+
+const { topic } = Astro.props;
+const groups = groupedPages(topic);
+const main = pageMeta(topic.main);
+const count = topic.pages.length;
+const neighbours = topic.related.map(topicBySlug).filter((t): t is Topic => Boolean(t));
+
+const title = `${topic.name}: All ${count} Guides, by Type`;
+const description = `Every ${topic.keyword} guide on ${SITE_NAME} in one place: ${count} buyer's guides, cost guides, reviews and answers, grouped by type.`;
+const url = `${SITE_URL}${topic.hub}`;
+
+const schema = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "CollectionPage",
+      name: title,
+      description,
+      url,
+      isPartOf: { "@type": "WebSite", name: SITE_NAME, url: SITE_URL },
+    },
+    {
+      "@type": "ItemList",
+      name: `${topic.name} guides`,
+      numberOfItems: count,
+      itemListElement: groups
+        .flatMap((g) => g.pages)
+        .map((p, i) => ({ "@type": "ListItem", position: i + 1, name: p.label, url: `${SITE_URL}${p.url}` })),
+    },
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
+        { "@type": "ListItem", position: 2, name: topic.name, item: url },
+      ],
+    },
+  ],
+};
+---
+
+<Layout title={title} description={description} jsonLd={schema}>
+  <header class="bg-[#F6F7F9] border-b border-gray-200">
+    <div class="max-w-3xl mx-auto px-4 pt-5 pb-8 md:pt-12 md:pb-10">
+      <nav aria-label="Breadcrumb" class="text-xs text-gray-500 mb-3">
+        <ol class="flex flex-wrap items-center gap-x-1.5 list-none p-0 m-0">
+          <li class="m-0"><a href="/" class="text-gray-500 hover:text-gray-900 no-underline">Home</a></li>
+          <li class="m-0 flex items-center gap-x-1.5"><span aria-hidden="true" class="text-gray-300">&rsaquo;</span><span aria-current="page" class="text-gray-700">{topic.name}</span></li>
+        </ol>
+      </nav>
+      <p class="text-[11px] md:text-xs font-black uppercase tracking-widest m-0 mb-3 text-[#C93500]">Topic Guide &bull; {count} pages</p>
+      <h1 class="text-[1.875rem] leading-[1.15] md:text-5xl md:leading-[1.1] font-black tracking-tight text-gray-900 m-0 mb-4">{topic.name}</h1>
+      <p class="text-[1.0625rem] leading-relaxed text-gray-600 m-0 md:text-xl">{topic.intro}</p>
+    </div>
+  </header>
+
+  <div class="max-w-3xl mx-auto px-4 py-10">
+    <a href={main.url} class="block bg-gray-900 text-white rounded-2xl p-6 md:p-8 no-underline hover:shadow-lg transition-shadow mb-12">
+      <p class="text-xs font-black uppercase tracking-widest text-[#38BDF8] m-0 mb-2">Start here</p>
+      <p class="text-xl md:text-2xl font-black text-white m-0 mb-2">{main.label}</p>
+      {main.description && <p class="text-gray-300 text-sm leading-relaxed m-0">{main.description}</p>}
+    </a>
+
+    {groups.map((group) => (
+      <section class="mb-12">
+        <h2 class="text-2xl font-black text-gray-900 mb-5">{group.label} <span class="text-gray-400 font-bold text-lg">({group.pages.length})</span></h2>
+        <div class="grid grid-cols-1 gap-3">
+          {group.pages.map((p) => (
+            <a href={p.url} class="block bg-white border border-gray-200 rounded-2xl px-5 py-4 no-underline hover:shadow-md transition-shadow group">
+              <span class="block text-gray-900 font-bold group-hover:text-[#1E90FF] transition-colors">{p.label}</span>
+              {p.description && <span class="block text-gray-500 text-sm mt-1 leading-relaxed">{p.description}</span>}
+            </a>
+          ))}
+        </div>
+      </section>
+    ))}
+
+    <section class="mt-4 border-t border-gray-200 pt-10">
+      <h2 class="text-2xl font-black text-gray-900 mb-5">Related Topics</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        {neighbours.map((t) => (
+          <a href={t.hub} class="bg-white border border-gray-200 rounded-2xl px-5 py-4 no-underline hover:shadow-md transition-shadow group">
+            <span class="text-gray-900 font-bold text-sm group-hover:text-[#1E90FF] transition-colors">{t.name}</span>
+          </a>
+        ))}
+      </div>
+    </section>
+  </div>
+</Layout>

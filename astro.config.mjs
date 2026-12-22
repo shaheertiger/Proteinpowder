@@ -4,6 +4,7 @@ import tailwind from '@astrojs/tailwind';
 import sitemap from '@astrojs/sitemap';
 import { SITE_URL } from './site.config.mjs';
 import markdownTwins from './src/integrations/markdown-twins.mjs';
+import ogCards from './src/integrations/og-cards.mjs';
 import { noindexPaths } from './src/lib/db.mjs';
 import { execSync } from 'node:child_process';
 import { readFileSync, existsSync } from 'node:fs';
@@ -18,7 +19,7 @@ import { readFileSync, existsSync } from 'node:fs';
 const gitModified = (() => {
   const out = {};
   try {
-    const raw = execSync('git log --pretty=format:%x01%cI --name-only --diff-filter=AMR -- src/pages src/data/db', {
+    const raw = execSync('git log --pretty=format:%x01%cI%x02%s --name-only --diff-filter=AMR -- src/pages src/data/db', {
       encoding: 'utf8',
       maxBuffer: 128 * 1024 * 1024,
       stdio: ['ignore', 'pipe', 'ignore'],
@@ -27,8 +28,12 @@ const gitModified = (() => {
     const blocks = raw.split('\x01').filter(Boolean);
     if (shallow) blocks.pop();
     for (const block of blocks) {
-      const [iso, ...files] = block.split('\n').filter(Boolean);
-      if (!iso) continue;
+      const [head, ...files] = block.split('\n').filter(Boolean);
+      if (!head) continue;
+      const [iso, subject = ''] = head.split('\x02');
+      // Same rule as src/data/dates.ts: markup/link/schema-only commits are
+      // marked [skip-dates] and never move a page's lastmod.
+      if (subject.includes('[skip-dates]')) continue;
       for (const f of files) {
         if (!out[f]) out[f] = iso.trim();
         if (f.startsWith('src/data/db/') && !out['src/data/db']) out['src/data/db'] = iso.trim();
@@ -52,6 +57,16 @@ function lastmodFor(slug) {
   }
   return undefined;
 }
+
+// Topic hubs (data/topics.json): hub URL -> the URLs of the pages it lists.
+const TOPIC_HUBS = new Map(
+  JSON.parse(readFileSync('./data/topics.json', 'utf8')).topics.map((t) => [t.hub, t.pages.map((p) => p.url)]),
+);
+const newestOf = (dates) => dates.filter(Boolean).sort().at(-1);
+const newestPageDate = () => {
+  const iso = newestOf(Object.values(gitModified));
+  return iso ? new Date(iso).toISOString() : new Date().toISOString();
+};
 
 // Generated pages that carry noindex (product pages with an incomplete label)
 // stay out of the sitemap.
@@ -436,12 +451,17 @@ export default defineConfig({
       serialize(item) {
         const url = item.url.replace(/\/$/, '');
         const slug = url.slice(SITE_URL.length + 1);
-        // The home page, the guide index and the database hubs list every new
-        // page, so they change on every publish; everything else carries its own
-        // last-changed date.
+        // The home page, the guide index and the database hubs list every page,
+        // so they change when any page does: they carry the newest page date, not
+        // the build time (a build with no content change must not move a date, or
+        // IndexNow would resend them on every deploy). Topic hubs carry the newest
+        // date among their own pages. Everything else has its own last-changed date.
+        const hub = TOPIC_HUBS.get(`/${slug}/`);
         item.lastmod = slug === '' || slug === 'best-of' || databaseHubs.has(slug)
-          ? new Date().toISOString()
-          : lastmodFor(slug);
+          ? newestPageDate()
+          : hub
+            ? newestOf(hub.map((u) => lastmodFor(u.replace(/^\/|\/$/g, ''))))
+            : lastmodFor(slug);
         if (!item.lastmod) delete item.lastmod;
 
         if (url === SITE_URL) {
@@ -474,6 +494,7 @@ export default defineConfig({
     // /llms-full.txt into dist for AI agents; middleware.ts serves the twins.
     // Keep it after sitemap(): llms-full.txt is indexed from the built sitemap.
     markdownTwins(),
+    ogCards(),
   ],
   server: {
     port: 3000,

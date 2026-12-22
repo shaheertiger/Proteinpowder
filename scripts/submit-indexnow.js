@@ -19,10 +19,24 @@ const DIST = join(process.cwd(), 'dist');
 const AUTO = process.argv.includes('--auto') || process.env.INDEXNOW_AUTO === '1';
 const IS_VERCEL_PRODUCTION = process.env.VERCEL === '1' && process.env.VERCEL_ENV === 'production';
 
-// `npm run indexnow -- --live` reads the sitemap already published on
-// the live site instead of the local `dist/`, so a manual run only
-// ever submits URLs that are really live. Use it to catch the site up after a
-// deploy that ran before the postbuild hook existed (or that never happened).
+// Which URLs to send. IndexNow is for telling engines what CHANGED, so by default
+// only new URLs and URLs whose sitemap <lastmod> moved are sent:
+//   (default)          diff the built sitemap against the one still live. During a
+//                      Vercel build the previous deployment is still serving, so the
+//                      live sitemap is exactly "what Bing was last told".
+//   --urls a,b         send just these URLs (paths or full URLs). For the daily loop.
+//   --all              send every URL in the built sitemap (one-off catch-up only).
+//   --dry-run          print what would be sent, send nothing.
+// If the live sitemap can't be read, fall back to URLs whose lastmod is within the
+// last 2 days, never to the whole site.
+const arg = (name) => {
+  const i = process.argv.indexOf(name);
+  return i === -1 ? null : process.argv[i + 1] ?? '';
+};
+const ALL = process.argv.includes('--all');
+const DRY = process.argv.includes('--dry-run');
+const ONLY = arg('--urls');
+//   --live             send every URL in the sitemap already live (manual catch-up).
 const LIVE = !AUTO && process.argv.includes('--live');
 
 // `npm run indexnow -- --urls-file <file>` submits only the paths/URLs listed in the
@@ -30,7 +44,6 @@ const LIVE = !AUTO && process.argv.includes('--live');
 // would be submitted and submits nothing.
 const FILE_IDX = process.argv.indexOf('--urls-file');
 const URLS_FILE = FILE_IDX > -1 ? process.argv[FILE_IDX + 1] : null;
-const DRY = process.argv.includes('--dry-run');
 
 // Removed URLs (Dec 3, 2026: Bing Webmaster asked to "Notify IndexNow of dead links").
 // Bing keeps recrawling URLs that now 301/404 until it is told, and they are never in
@@ -42,7 +55,7 @@ async function removedByThisDeploy(built) {
   const removed = new Set();
   try {
     const fresh = new Set(built);
-    for (const u of await extractUrlsFromLiveSitemaps()) if (!fresh.has(u)) removed.add(u);
+    for (const u of (await liveEntries()).keys()) if (!fresh.has(u)) removed.add(u);
     const vercel = JSON.parse(await readFile(join(process.cwd(), 'vercel.json'), 'utf8'));
     const sources = (vercel.redirects || [])
       .filter((r) => !r.has && /^\/[^:*()]*$/.test(r.source))
@@ -65,37 +78,54 @@ if (AUTO && !IS_VERCEL_PRODUCTION) {
   process.exit(0);
 }
 
-function collectLocs(xml, urls) {
-  for (const m of xml.matchAll(/<loc>([^<]+)<\/loc>/g)) {
-    const url = m[1].trim();
-    if (url.startsWith(SITE) && !url.endsWith('.xml')) urls.add(url);
+function collectEntries(xml, map) {
+  for (const m of xml.matchAll(/<url>([\s\S]*?)<\/url>/g)) {
+    const loc = /<loc>([^<]+)<\/loc>/.exec(m[1])?.[1]?.trim();
+    const lastmod = /<lastmod>([^<]+)<\/lastmod>/.exec(m[1])?.[1]?.trim() ?? '';
+    if (loc && loc.startsWith(SITE) && !loc.endsWith('.xml')) map.set(loc, lastmod);
   }
 }
 
-async function extractUrlsFromSitemaps() {
-  if (!existsSync(DIST)) return [];
-  const files = (await readdir(DIST)).filter((f) => f.startsWith('sitemap-') && f.endsWith('.xml'));
-  const urls = new Set();
-  for (const file of files) {
-    collectLocs(await readFile(join(DIST, file), 'utf8'), urls);
-  }
-  return [...urls];
+async function builtEntries() {
+  const map = new Map();
+  if (!existsSync(DIST)) return map;
+  const files = (await readdir(DIST)).filter((f) => f.startsWith('sitemap-') && f.endsWith('.xml') && f !== 'sitemap-index.xml');
+  for (const file of files) collectEntries(await readFile(join(DIST, file), 'utf8'), map);
+  return map;
 }
 
 async function fetchXml(url) {
-  const res = await fetch(url);
+  const res = await fetch(url, { headers: { 'Cache-Control': 'no-cache' } });
   if (!res.ok) throw new Error(`GET ${url} returned ${res.status}`);
   return res.text();
 }
 
-async function extractUrlsFromLiveSitemaps() {
+async function liveEntries() {
   const index = await fetchXml(`${SITE}/sitemap-index.xml`);
   const sitemaps = [...index.matchAll(/<loc>([^<]+\.xml)<\/loc>/g)].map((m) => m[1].trim());
-  const urls = new Set();
-  for (const sitemap of sitemaps) {
-    collectLocs(await fetchXml(sitemap), urls);
+  const map = new Map();
+  for (const sitemap of sitemaps) collectEntries(await fetchXml(sitemap), map);
+  return map;
+}
+
+const day = (s) => (s ? s.slice(0, 10) : '');
+
+async function changedUrls(built) {
+  try {
+    const live = await liveEntries();
+    if (live.size === 0) throw new Error('live sitemap is empty');
+    const out = [];
+    for (const [url, lastmod] of built) {
+      if (!live.has(url) || day(live.get(url)) !== day(lastmod)) out.push(url);
+    }
+    console.log(`[indexnow] Compared ${built.size} built URLs with ${live.size} live URLs: ${out.length} new or changed.`);
+    return out;
+  } catch (err) {
+    const cutoff = new Date(Date.now() - 2 * 864e5).toISOString().slice(0, 10);
+    const out = [...built].filter(([, lastmod]) => day(lastmod) >= cutoff).map(([url]) => url);
+    console.log(`[indexnow] Live sitemap unavailable (${err.message}); sending ${out.length} URLs with lastmod since ${cutoff}.`);
+    return out;
   }
-  return [...urls];
 }
 
 async function submit(urlList) {
@@ -119,27 +149,30 @@ try {
     urls = [...new Set((await readFile(URLS_FILE, 'utf8')).split('\n').map((l) => l.trim())
       .filter((l) => l.startsWith('/') || l.startsWith(SITE)).map((l) => (l.startsWith('/') ? SITE + l : l)))];
     if (urls.length > 10000) throw new Error(`${urls.length} URLs: IndexNow takes at most 10,000 per request`);
+  } else if (ONLY !== null) {
+    urls = ONLY.split(',').map((u) => u.trim()).filter(Boolean).map((u) => (u.startsWith('http') ? u : `${SITE}${u.startsWith('/') ? '' : '/'}${u}`));
+  } else if (LIVE) {
+    urls = [...(await liveEntries()).keys()];
   } else {
-    urls = LIVE ? await extractUrlsFromLiveSitemaps() : await extractUrlsFromSitemaps();
+    const built = await builtEntries();
+    if (built.size === 0) throw new Error('No URLs found. Run `astro build` first.');
+    urls = ALL ? [...built.keys()] : await changedUrls(built);
+    if (AUTO) {
+      const removed = await removedByThisDeploy([...built.keys()]);
+      if (removed.length) console.log(`[indexnow] + ${removed.length} URL(s) removed by this deploy`);
+      urls = [...new Set([...urls, ...removed])];
+    }
   }
   if (urls.length === 0) {
-    throw new Error(
-      LIVE ? `No URLs found in ${SITE}/sitemap-index.xml.` : 'No URLs found. Run `astro build` first.'
-    );
-  }
-
-  if (AUTO && urls.length) {
-    const removed = await removedByThisDeploy(urls);
-    if (removed.length) console.log(`[indexnow] + ${removed.length} URL(s) removed by this deploy`);
-    urls.push(...removed);
-  }
-  const from = URLS_FILE ? URLS_FILE : `the ${LIVE ? 'live' : 'built'} sitemap`;
-  if (DRY) {
-    console.log(`[indexnow] Dry run: ${urls.length} URLs from ${from}`);
-    for (const u of urls) console.log(`  ${u}`);
+    console.log('[indexnow] Nothing new or changed; nothing sent.');
     process.exit(0);
   }
-  console.log(`[indexnow] Submitting ${urls.length} URLs from ${from} to ${ENDPOINT}`);
+  // IndexNow accepts up to 10,000 URLs per request.
+  urls = urls.slice(0, 10000);
+  console.log(`[indexnow] ${DRY ? 'Would submit' : 'Submitting'} ${urls.length} URL(s) to ${ENDPOINT}`);
+  for (const u of urls.slice(0, 50)) console.log(`  ${u}`);
+  if (urls.length > 50) console.log(`  ...and ${urls.length - 50} more`);
+  if (DRY) process.exit(0);
   const { status, text } = await submit(urls);
   console.log(`[indexnow] Response ${status}${text ? `: ${text}` : ''}`);
   if (status >= 400) throw new Error(`IndexNow returned ${status}`);

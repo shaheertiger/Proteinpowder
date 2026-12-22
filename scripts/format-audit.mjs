@@ -9,6 +9,7 @@ import { join } from 'node:path';
 const PAGES_DIR = join(import.meta.dirname, '..', 'src', 'pages');
 // Pages that are not articles and deliberately use a different layout.
 const NON_ARTICLE = new Set([
+  '[hub]', // topic hubs: index pages built from data/topics.json
   'index',
   'best-of',
   'protein-calculator',

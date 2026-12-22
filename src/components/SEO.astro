@@ -22,7 +22,7 @@ const {
   title,
   description,
   canonical,
-  ogImage = `${SITE_URL}/og-default.png`,
+  ogImage,
   ogType = 'website',
   article,
   jsonLd,
@@ -40,6 +40,11 @@ const pageTitle =
 
 const siteUrl = (Astro.site?.toString() ?? SITE_URL).replace(/\/$/, '');
 const canonicalUrl = canonical ?? new URL(Astro.url.pathname, siteUrl).toString();
+
+// Every page gets its own title card, written at build time by
+// src/integrations/og-cards.mjs (same path rule as ogPathFor there).
+const ogPath = `/og${Astro.url.pathname.replace(/\/+$/, '') || '/index'}.png`;
+const ogImageUrl = ogImage ?? `${siteUrl}${ogPath}`;
 
 const organizationSchema = {
   '@context': 'https://schema.org',
@@ -81,7 +86,10 @@ if (jsonLd) {
 <meta property="og:url" content={canonicalUrl} />
 <meta property="og:title" content={pageTitle} />
 <meta property="og:description" content={description} />
-<meta property="og:image" content={ogImage} />
+<meta property="og:image" content={ogImageUrl} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content={title} />
 <meta property="og:site_name" content={SITE_NAME} />
 <meta property="og:locale" content="en_US" />
 
@@ -96,7 +104,7 @@ if (jsonLd) {
 <meta property="twitter:url" content={canonicalUrl} />
 <meta property="twitter:title" content={pageTitle} />
 <meta property="twitter:description" content={description} />
-<meta property="twitter:image" content={ogImage} />
+<meta property="twitter:image" content={ogImageUrl} />
 
 <!-- JSON-LD Structured Data -->
 {schemas.map(schema => (

@@ -1,0 +1,603 @@
+---
+import Layout from "../layouts/Layout.astro";
+import ArticleHeader from "../components/ArticleHeader.astro";
+import TableOfContents from "../components/TableOfContents.astro";
+import MoreInCategory from "../components/MoreInCategory.astro";
+import AuthorBio from "../components/AuthorBio.astro";
+import { AUTHORS, DEFAULT_AUTHOR, authorSchema } from "../data/authors";
+import { SITE_NAME, SITE_URL } from "../data/site";
+import { pageDates } from "../data/dates";
+
+const moreInCategory = [
+  { "title": "Best Protein Powder for Ninja Creami", "url": "/best-protein-powder-for-ninja-creami/" },
+  { "title": "Best Casein Protein Powder", "url": "/best-casein-protein-powder/" },
+  { "title": "Best Micellar Casein Protein Powder", "url": "/best-micellar-casein-protein-powder/" },
+  { "title": "Casein Protein Price", "url": "/casein-protein-price/" },
+  { "title": "What Is Casein Protein?", "url": "/what-is-casein-protein/" },
+  { "title": "What Is A2 Milk?", "url": "/what-is-a2-milk/" },
+  { "title": "Best Protein Powder Before Bed", "url": "/best-protein-powder-before-bed/" },
+  { "title": "Casein vs Whey Protein Powder", "url": "/casein-vs-whey-protein-powder/" }
+];
+const author = AUTHORS[DEFAULT_AUTHOR];
+const dates = pageDates(Astro.url.pathname, { published: "2026-12-18", modified: "2026-12-18" });
+const title = "How to Make Protein Ice Cream: 4 Ways, $1.66 a Pint (2026)";
+const description =
+  "Blend 1 scoop of casein with 1½ cups of milk, freeze 24 hours, then spin: about 37 g of protein for $1.66-$2.39 a pint vs $6.99 for a store pint (Dec 18, 2026).";
+
+// Prices checked December 18, 2026 on the brand's own store (Shopify product data).
+// Milk: BLS average price, whole milk, US city average, November 2026 ($4.187/gal) = $0.26 a cup, 8 g protein a cup.
+// Pint = 1 scoop + 1.5 cups whole milk. Cost per 25 g = pint cost / pint protein x 25.
+const POWDERS = [
+  { name: "BulkSupplements Casein, unflavored, 1 kg", source: "bulksupplements.com", price: "$41.97", servings: 33, protein: 25, scoop: "$1.27", per25: "$1.27", pint: "$1.66", pintProtein: 37, pint25: "$1.12", note: "Unflavored; add sweetener and flavor" },
+  { name: "Naked Casein, unflavored, 5 lb", source: "nakednutrition.com", price: "$109.99", servings: 76, protein: 26, scoop: "$1.45", per25: "$1.39", pint: "$1.84", pintProtein: 38, pint25: "$1.21", note: "One ingredient: micellar casein" },
+  { name: "PEScience Select (whey + casein), 55 servings", source: "pescience.com", price: "$89.99", servings: 55, protein: 24, scoop: "$1.64", per25: "$1.70", pint: "$2.03", pintProtein: 36, pint25: "$1.41", note: "Blend; flavored and sweetened" },
+  { name: "Naked Casein, unflavored, 2 lb", source: "nakednutrition.com", price: "$49.99", servings: 30, protein: 26, scoop: "$1.67", per25: "$1.60", pint: "$2.06", pintProtein: 38, pint25: "$1.35", note: "Smaller bag of the same powder" },
+  { name: "Naked Casein, Chocolate, 5 lb", source: "nakednutrition.com", price: "$109.99", servings: 60, protein: 27, scoop: "$1.83", per25: "$1.70", pint: "$2.23", pintProtein: 39, pint25: "$1.43", note: "Cocoa and coconut sugar" },
+  { name: "PEScience Select (whey + casein), 27 servings", source: "pescience.com", price: "$49.99", servings: 27, protein: 24, scoop: "$1.85", per25: "$1.93", pint: "$2.24", pintProtein: 36, pint25: "$1.56", note: "Same blend, smaller tub" },
+  { name: "Transparent Labs Grass-Fed Casein, 30 servings", source: "transparentlabs.com", price: "$59.99", servings: 30, protein: 25, scoop: "$2.00", per25: "$2.00", pint: "$2.39", pintProtein: 37, pint25: "$1.62", note: "Chocolate or Vanilla; stevia" },
+];
+
+const FAQS = [
+  {
+    q: "protein ice cream",
+    a: "Protein ice cream is a frozen dessert with much more protein than regular ice cream, usually 30 g or more per pint. You can buy it (Protein Pints and Swoop pints list 30 g a pint and were $6.99 at Target on December 18, 2026) or make it at home by freezing a scoop of protein powder blended with milk. A homemade pint with one scoop of casein and 1½ cups of milk has about 37 g of protein and cost $1.66-$2.39 with the powders we priced.",
+  },
+  {
+    q: "how to make protein ice cream",
+    a: "Blend or shake 1 scoop of protein powder (casein or a whey-casein blend works best) with about 1½ cups of milk, add a sweetener or a spoon of sugar-free pudding mix if you like, pour it into a pint container and freeze it flat for about 24 hours. Then spin it in a Ninja Creami, or let it soften for 10-15 minutes and blend it. Without a machine, churn it in an ice cream maker or stir it every 30-45 minutes as it freezes.",
+  },
+  {
+    q: "ninja creami protein ice cream",
+    a: "Ninja Creami protein ice cream is a frozen protein shake shaved into soft ice cream by the Creami's blade. Fill the pint to the max fill line with a blended base of 1 scoop of protein powder and milk, freeze it level for 24 hours, spin it on the Lite Ice Cream setting, then add a tablespoon or two of milk and re-spin if it comes out powdery. Casein and whey-casein blends give the creamiest result.",
+  },
+  {
+    q: "ninja creami protein ice cream recipe",
+    a: "A simple Ninja Creami protein ice cream recipe: 1 scoop (about 30-35 g) of vanilla or chocolate casein or whey-casein blend, about 1½ cups of milk (to the max fill line), 1 tablespoon of sugar-free instant pudding mix and a pinch of salt. Blend, pour into the pint, freeze 24 hours on a level shelf, spin on Lite Ice Cream, re-spin with 1-2 tablespoons of milk, then add mix-ins.",
+  },
+  {
+    q: "protein ice cream recipe",
+    a: "The base protein ice cream recipe is 1 scoop of protein powder to about 1½ cups of milk. Casein makes it thick and creamy; whey alone freezes icier, so pair it with a thickener (pudding mix, xanthan gum, Greek yogurt) or use half whey and half casein. Sweeten to taste before freezing, because cold dulls sweetness.",
+  },
+  {
+    q: "high protein ice cream",
+    a: "High protein ice cream usually means 20-40 g of protein a pint. Store pints such as Protein Pints and Swoop list 30 g a pint, which worked out to $5.83 per 25 g of protein at Target's $6.99 price on December 18, 2026. Homemade casein ice cream reached about 37-39 g a pint for $1.12-$1.62 per 25 g of protein with the powders and milk price on this page.",
+  },
+  {
+    q: "protein fluff",
+    a: "Protein fluff is a whipped, airy dessert made by blending protein powder with a little milk, frozen fruit or ice and a pinch of xanthan gum for several minutes until it triples in volume. It is eaten right away, not frozen solid. Casein or a whey-casein blend holds the foam better than whey alone.",
+  },
+  {
+    q: "cottage cheese ice cream",
+    a: "Cottage cheese ice cream is cottage cheese blended smooth with a sweetener and flavoring, then frozen or spun in a Ninja Creami. Most of the protein in cottage cheese is casein, so it freezes creamy much like a casein shake. Check the label for protein: most brands list roughly 24-28 g a cup. Blend it completely smooth first, or the curds freeze as icy specks.",
+  },
+  {
+    q: "healthy ice cream",
+    a: "A 'healthy' ice cream usually means less sugar and fat and more protein than regular ice cream. Making it at home lets you control all three: a pint of casein and milk sweetened with a zero-calorie sweetener has about 37 g of protein and no added sugar, while store-bought light and protein pints vary widely, so read the label for sugar alcohols and fiber, which upset some stomachs.",
+  },
+  {
+    q: "ninja creami recipes",
+    a: "The most popular Ninja Creami recipes are protein ice cream (protein powder and milk), fruit sorbet (fruit or juice), lite ice cream with a sugar-free sweetener and pudding mix, and cottage cheese or Greek yogurt bases. All of them follow the same rule: fill to the max line, freeze level for 24 hours, spin, then re-spin with a splash of liquid if the pint looks dry or crumbly.",
+  },
+  {
+    q: "Is casein or whey better for protein ice cream?",
+    a: "Casein. It thickens liquid and freezes into smaller, softer ice crystals, so the pint comes out creamy. Whey alone tends to freeze hard and icy and often needs a thickener and an extra re-spin. A whey-casein blend sits in between and is a good choice if you also want the powder for shakes.",
+  },
+];
+
+const schema = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
+        { "@type": "ListItem", position: 2, name: "Casein and Before-Bed Protein", item: `${SITE_URL}/casein-protein-powder/` },
+        { "@type": "ListItem", position: 3, name: "How to Make Protein Ice Cream", item: `${SITE_URL}/how-to-make-protein-ice-cream/` },
+      ],
+    },
+    {
+      "@type": "HowTo",
+      name: "How to Make Protein Ice Cream in a Ninja Creami",
+      totalTime: "PT24H10M",
+      estimatedCost: { "@type": "MonetaryAmount", currency: "USD", value: "1.66" },
+      supply: [
+        { "@type": "HowToSupply", name: "1 scoop of casein or whey-casein protein powder" },
+        { "@type": "HowToSupply", name: "About 1½ cups of milk (to the max fill line)" },
+        { "@type": "HowToSupply", name: "Optional: 1 tablespoon sugar-free instant pudding mix, sweetener, a pinch of salt" },
+      ],
+      tool: [
+        { "@type": "HowToTool", name: "Ninja Creami and pint container (or a blender or ice cream maker)" },
+        { "@type": "HowToTool", name: "Blender or shaker bottle" },
+      ],
+      step: [
+        { "@type": "HowToStep", name: "Blend the base", text: "Blend 1 scoop of protein powder with about 1½ cups of milk, plus pudding mix, sweetener and a pinch of salt, until completely smooth." },
+        { "@type": "HowToStep", name: "Fill to the line", text: "Pour into the pint container up to the max fill line, no higher." },
+        { "@type": "HowToStep", name: "Freeze level for 24 hours", text: "Put the lid on and freeze the pint on a flat shelf for about 24 hours so it freezes evenly." },
+        { "@type": "HowToStep", name: "Spin", text: "Spin on the Lite Ice Cream setting." },
+        { "@type": "HowToStep", name: "Re-spin if powdery", text: "If it looks dry or crumbly, add 1-2 tablespoons of milk and re-spin once or twice." },
+        { "@type": "HowToStep", name: "Add mix-ins", text: "Make a hole in the center, add chopped mix-ins and run the Mix-In setting." },
+      ],
+    },
+    {
+      "@type": "FAQPage",
+      mainEntity: FAQS.map((f) => ({
+        "@type": "Question",
+        name: f.q,
+        acceptedAnswer: { "@type": "Answer", text: f.a },
+      })),
+    },
+    {
+      "@type": "Article",
+      headline: title,
+      author: authorSchema(),
+      datePublished: dates.published,
+      dateModified: dates.modified,
+      publisher: { "@type": "Organization", name: SITE_NAME, url: SITE_URL },
+    },
+  ],
+};
+---
+
+<Layout
+  title={title}
+  description={description}
+  ogType="article"
+  article={{
+    publishedTime: dates.published,
+    modifiedTime: dates.modified,
+    author: author.name,
+    section: "Casein and Before-Bed Protein",
+    tags: [
+      "protein ice cream",
+      "ninja creami protein ice cream",
+      "protein ice cream recipe",
+      "high protein ice cream",
+      "casein ice cream"
+    ],
+  }}
+  jsonLd={schema}
+>
+  <article class="relative overflow-hidden">
+    <ArticleHeader kicker={"How-To"} badge={"Updated December 2026"} author={author} dates={dates} label="How we checked" mobileAd={false}>
+      <Fragment slot="title">How to Make Protein Ice Cream</Fragment>
+      Four ways to turn protein powder into ice cream (Ninja Creami, blender, ice cream maker and no machine at all), the ratio that works, why casein beats whey for texture, and what a homemade pint costs against a $6.99 store pint.
+    </ArticleHeader>
+
+    <TableOfContents>
+      <a href="#short-answer">The Short Answer</a>
+      <a href="#one-number">The One Number That Matters</a>
+      <a href="#why-casein">Why Casein Makes It Creamy</a>
+      <a href="#creami">Method 1: Ninja Creami</a>
+      <a href="#blender">Method 2: Blender Soft Serve</a>
+      <a href="#ice-cream-maker">Method 3: Ice Cream Maker</a>
+      <a href="#no-churn">Method 4: No-Churn Freezer</a>
+      <a href="#ratios">Ratios, Thickeners and Add-Ins</a>
+      <a href="#cost">Cost per Pint</a>
+      <a href="#mistakes">Common Mistakes</a>
+      <a href="#faq">FAQ</a>
+    </TableOfContents>
+
+    <div class="max-w-3xl mx-auto px-4 pb-16 lg:pb-24">
+      <div class="prose prose-lg prose-blue max-w-none text-gray-700 leading-relaxed">
+        <p class="lede">
+          To make protein ice cream, blend 1 scoop of protein powder with about 1½ cups of milk, freeze it for about 24 hours, then spin it in a Ninja Creami or soften and blend it. One scoop of casein plus the milk gives a pint with about 37 g of protein, and with the powders we priced on December 18, 2026 that pint cost $1.66-$2.39, against $6.99 for a 30 g Protein Pints or Swoop pint at Target. The thing most people get wrong is the powder: whey alone freezes icy, and casein is what makes it creamy.
+        </p>
+
+        <p class="text-sm text-gray-500 border-l-4 border-gray-200 pl-4">
+          How we checked: on December 18, 2026 we read the current prices and serving sizes of seven casein and whey-casein powders on each brand's own store, the prices of high-protein and light ice cream pints on Target's website, and the US average retail price of whole milk from the Bureau of Labor Statistics (November 2026). The methods below are the standard ones from the machines' and brands' directions and widely shared home recipes; we did not run a taste test or a lab test, and we do not say a recipe "tested" better than another. This page links to retailers and we may earn a commission, which never changes what we say.
+        </p>
+
+        <div id="short-answer" class="scroll-mt-24">
+          <h2 class="text-3xl font-black text-gray-900 mt-16 mb-6">
+            1. The Short Answer: 1 Scoop, 1½ Cups of Milk, 24 Hours
+          </h2>
+
+          <p>
+            Every protein ice cream recipe, whatever the gadget, is a thick protein shake that gets frozen and then broken back up into small crystals. The base that works for most people is one scoop of protein powder, about 1½ cups of milk, a little sweetener and a pinch of salt. What changes between methods is only how you turn the frozen base into something you can scoop: the Ninja Creami shaves a solid block, a blender breaks up frozen cubes, an ice cream maker churns the base while it freezes, and the no-churn method has you stir it by hand.
+          </p>
+
+          <p>
+            The powder matters more than the method. Casein, the slow-digesting milk protein, thickens milk into a pudding-like base and freezes softer. Whey, the fast milk protein most shakes use, stays thin and freezes into bigger ice crystals, so a pure whey pint tends to come out icy or powdery unless you add a thickener. If you only buy one tub for ice cream, buy a <a href="/best-casein-protein-powder/">casein protein powder</a> or a whey-casein blend.
+          </p>
+
+          <div class="overflow-hidden border border-gray-200 rounded-2xl my-8">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left">
+                <thead class="bg-gray-50 border-b border-gray-200">
+                  <tr>
+                    <th class="px-4 py-4 font-bold text-gray-600 text-sm">Protein ice cream at a glance</th>
+                    <th class="px-4 py-4 font-bold text-gray-600 text-sm">Answer</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="bg-white border-b border-gray-100"><td class="px-4 py-3 font-bold text-gray-900">Base ratio</td><td class="px-4 py-3">1 scoop of protein powder to about 1½ cups (12 oz) of milk</td></tr>
+                  <tr class="bg-gray-50 border-b border-gray-100"><td class="px-4 py-3 font-bold text-gray-900">Best powder</td><td class="px-4 py-3">Micellar casein or a whey-casein blend</td></tr>
+                  <tr class="bg-white border-b border-gray-100"><td class="px-4 py-3 font-bold text-gray-900">Protein per pint</td><td class="px-4 py-3">About 36-39 g (24-27 g from the scoop + 12 g from 1½ cups of milk)</td></tr>
+                  <tr class="bg-gray-50 border-b border-gray-100"><td class="px-4 py-3 font-bold text-gray-900">Freeze time</td><td class="px-4 py-3">About 24 hours for a Creami pint; 2-4 hours for no-churn</td></tr>
+                  <tr class="bg-white border-b border-gray-100"><td class="px-4 py-3 font-bold text-gray-900">Homemade cost (Dec 18, 2026)</td><td class="px-4 py-3">$1.66-$2.39 a pint with the 7 powders below</td></tr>
+                  <tr class="bg-gray-50 border-b border-gray-100"><td class="px-4 py-3 font-bold text-gray-900">Store protein pint (Target, Dec 18, 2026)</td><td class="px-4 py-3">$6.99 for 30 g (Protein Pints, Swoop)</td></tr>
+                  <tr class="bg-white border-b border-gray-100"><td class="px-4 py-3 font-bold text-gray-900">Do you need a Ninja Creami?</td><td class="px-4 py-3">No. A blender or a fork and a freezer also work; the Creami is just the smoothest</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div id="one-number" class="scroll-mt-24">
+          <h2 class="text-3xl font-black text-gray-900 mt-16 mb-6">
+            2. The One Number That Matters: $1.12 per 25 g of Protein, Not $5.83
+          </h2>
+
+          <p>
+            Buying protein ice cream by the pint is the most expensive way to eat protein in this whole topic. Protein Pints and Swoop both list 30 g of protein a pint, and both were $6.99 a pint at Target on December 18, 2026. That works out to $5.83 for every 25 g of protein. Making the same thing at home with the cheapest casein we priced (BulkSupplements, $41.97 for 1 kg) and milk at the national average price came to $1.66 a pint for about 37 g of protein, or $1.12 per 25 g. Even the priciest powder on our list made a pint for $2.39.
+          </p>
+
+          <p>
+            The comparison is not perfect. Store pints have mix-ins, stabilizers and a texture that holds up on the counter, and they cost nothing in effort. But if you eat a pint a few times a week, the gap adds up: three store pints a week is about $21, three homemade casein pints about $5-$7. For the full price picture of casein tubs, see our <a href="/casein-protein-price/">casein protein price</a> guide.
+          </p>
+        </div>
+
+        <div id="why-casein" class="scroll-mt-24">
+          <h2 class="text-3xl font-black text-gray-900 mt-16 mb-6">
+            3. Why Casein Makes Creamier Protein Ice Cream
+          </h2>
+
+          <p>
+            Ice cream is creamy when its ice crystals are small and there is enough thick, unfrozen liquid between them. Regular ice cream gets there with fat and sugar: sugar lowers the freezing point so part of the mix stays soft, and fat coats the crystals. A protein ice cream usually has little of either, so it needs something else to keep the crystals small. That is the job casein does well.
+          </p>
+
+          <p>
+            Casein sits in milk as tiny clusters called micelles, and when you mix casein powder with liquid it soaks up water and thickens, which is why casein shakes come out like a milkshake or a pudding rather than a drink. A thicker base freezes into finer crystals and spins into something that holds a scoop. Whey dissolves thin, so a whey-only base freezes into a hard, icy block; the Creami can shave it, but it often comes out powdery until you add liquid and re-spin. If you want to understand the difference in more depth, our <a href="/what-is-casein-protein/">what is casein protein</a> page explains micelles and why casein digests slowly, and our <a href="/casein-vs-whey-protein-powder/">casein vs whey</a> comparison covers everything outside the freezer.
+          </p>
+
+          <h3>Which powders work</h3>
+
+          <ul>
+            <li><strong>Micellar casein</strong> (Naked Casein, BulkSupplements Casein, Transparent Labs Casein, Optimum Nutrition Gold Standard Casein): the thickest, creamiest result. Can get too thick with too little milk, so stick to about 1½ cups.</li>
+            <li><strong>Whey-casein blends</strong> (PEScience Select, some Quest and protein-blend tubs): nearly as creamy, and they still make a good shake, so one tub does both jobs.</li>
+            <li><strong>Whey concentrate or isolate</strong>: works, but needs a thickener (a spoon of pudding mix, a pinch of xanthan gum or a few spoons of Greek yogurt) and usually a re-spin.</li>
+            <li><strong>Clear whey</strong>: for sorbet-style ices, not creamy ice cream. Mix it with water or juice instead of milk.</li>
+            <li><strong>Plant protein</strong>: pea and soy blends thicken reasonably well; rice protein alone can taste chalky when frozen. Use a plant milk with some fat for a softer texture.</li>
+          </ul>
+
+          <p>
+            Our <a href="/best-protein-powder-for-ninja-creami/">best protein powder for Ninja Creami</a> guide ranks specific tubs by how they freeze. This page is the method; that one is the shopping list.
+          </p>
+        </div>
+
+        <div id="creami" class="scroll-mt-24">
+          <h2 class="text-3xl font-black text-gray-900 mt-16 mb-6">
+            4. Method 1: Ninja Creami Protein Ice Cream, Step by Step
+          </h2>
+
+          <p>
+            The Ninja Creami is the reason protein ice cream took off. Instead of churning a liquid as it freezes, it takes a pint that is already frozen solid and drives a spinning blade down through it, shaving the block into fine crystals. That is why it can turn a plain frozen protein shake into something that looks like soft serve. It also means the base has to be frozen evenly and fully before you spin it.
+          </p>
+
+          <ol>
+            <li><strong>Blend the base.</strong> Put about 1½ cups of milk, 1 scoop of casein or a whey-casein blend, 1 tablespoon of sugar-free instant pudding mix (optional), your sweetener and a pinch of salt in a blender, or shake it very hard in a shaker. Blend until completely smooth; lumps of dry powder freeze into chalky bits.</li>
+            <li><strong>Let the foam settle.</strong> Wait a few minutes, or tap the container, so the foam drops. Foam takes up space and freezes into an airy, crumbly top layer.</li>
+            <li><strong>Fill to the max fill line.</strong> Pour the base into the pint container up to the max fill line marked on it, not above. An overfilled pint can stop the machine from spinning all the way down.</li>
+            <li><strong>Freeze it level for about 24 hours.</strong> Put the lid on and freeze it on a flat shelf. A pint frozen at an angle has a high side the blade hits first, and a pint frozen for only a few hours is still soft in the middle.</li>
+            <li><strong>Spin.</strong> Take the lid off, put the pint in the outer bowl, lock it in and run the Lite Ice Cream setting, which is designed for low-sugar, low-fat bases like this one.</li>
+            <li><strong>Re-spin if it looks powdery.</strong> A protein pint often comes out dry and crumbly on the first spin. Add 1-2 tablespoons of milk and run Re-spin. Repeat once more if needed. This is normal and not a sign the recipe failed.</li>
+            <li><strong>Add mix-ins last.</strong> Make a hole down the middle with a spoon, add chopped cookies, chocolate chips or fruit, and run the Mix-In setting.</li>
+          </ol>
+
+          <h3>Three Creami base recipes</h3>
+
+          <div class="overflow-hidden border border-gray-200 rounded-2xl my-8">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left">
+                <thead class="bg-gray-50 border-b border-gray-200">
+                  <tr>
+                    <th class="px-4 py-4 font-bold text-gray-600 text-sm">Recipe</th>
+                    <th class="px-4 py-4 font-bold text-gray-600 text-sm">Base</th>
+                    <th class="px-4 py-4 font-bold text-gray-600 text-sm">Approx. protein</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="bg-white border-b border-gray-100"><td class="px-4 py-3 font-bold text-gray-900">Vanilla casein</td><td class="px-4 py-3">1 scoop vanilla casein, 1½ cups milk, 1 Tbsp sugar-free vanilla pudding mix, pinch of salt</td><td class="px-4 py-3">36-38 g</td></tr>
+                  <tr class="bg-gray-50 border-b border-gray-100"><td class="px-4 py-3 font-bold text-gray-900">Chocolate peanut butter</td><td class="px-4 py-3">1 scoop chocolate casein, 1¼ cups milk, 1 Tbsp powdered peanut butter, 1 Tbsp cocoa, sweetener</td><td class="px-4 py-3">38-42 g</td></tr>
+                  <tr class="bg-white border-b border-gray-100"><td class="px-4 py-3 font-bold text-gray-900">Cottage cheese</td><td class="px-4 py-3">1 cup cottage cheese blended smooth, ½ cup milk, ½ scoop vanilla protein, sweetener</td><td class="px-4 py-3">About 40 g (check your cottage cheese label)</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <p>
+            Protein figures are estimates: the scoop's grams from its label, 8 g per cup of milk, and the cottage cheese from its own label (most brands list roughly 24-28 g a cup). Fairlife or another ultra-filtered milk adds more protein, about 13 g a cup on Fairlife's label, and makes the pint creamier.
+          </p>
+        </div>
+
+        <div id="blender" class="scroll-mt-24">
+          <h2 class="text-3xl font-black text-gray-900 mt-16 mb-6">
+            5. Method 2: Blender Soft Serve (No Machine Needed)
+          </h2>
+
+          <p>
+            If you don't own a Creami, a strong blender gets you most of the way. The trick is to freeze the base in small pieces so the blender can break them up without much liquid.
+          </p>
+
+          <ol>
+            <li>Blend the same base (1 scoop, 1½ cups of milk, sweetener, pinch of salt).</li>
+            <li>Pour it into an ice cube tray and freeze for 4 hours or overnight.</li>
+            <li>Let the cubes sit for 5-10 minutes, then blend them with 2-4 tablespoons of milk, stopping to scrape down the sides. Use a tamper if your blender has one.</li>
+            <li>Eat it right away as soft serve, or freeze it for 20-30 minutes for a firmer scoop.</li>
+          </ol>
+
+          <p>
+            A faster version skips the ice tray: blend 1 scoop of protein with 1 frozen banana or 1 cup of frozen fruit and just enough milk to move the blades. Frozen banana makes the creamiest "nice cream", but it adds about 100 calories and 14 g of sugar for a medium banana, so count it if you are watching either.
+          </p>
+
+          <h3>Protein fluff</h3>
+
+          <p>
+            Protein fluff is the blender's other trick: blend a scoop of casein or a blend with a splash of milk, a handful of ice or frozen fruit and a pinch (about ⅛ teaspoon) of xanthan gum for several minutes until it whips up and roughly triples in volume. It is eaten right away, like a mousse, and it is a large-looking bowl for not many calories. It deflates if you freeze it, so make it fresh.
+          </p>
+        </div>
+
+        <div id="ice-cream-maker" class="scroll-mt-24">
+          <h2 class="text-3xl font-black text-gray-900 mt-16 mb-6">
+            6. Method 3: An Ice Cream Maker
+          </h2>
+
+          <p>
+            A regular churn ice cream maker (the kind with a bowl you freeze overnight) works the classic way: it stirs the base while it freezes, so crystals stay small from the start. Protein bases churn fine, but they freeze harder than regular ice cream afterward because they lack sugar and fat.
+          </p>
+
+          <ul>
+            <li>Chill the base in the fridge for an hour first; a cold base churns faster and creamier.</li>
+            <li>Double or triple the base so it reaches the bowl's minimum, usually at least 2-3 cups.</li>
+            <li>Churn until it looks like soft serve, usually 15-25 minutes depending on the machine.</li>
+            <li>Eat it soft, or freeze it in a shallow container and let it sit out for 10-15 minutes before scooping.</li>
+          </ul>
+
+          <p>
+            Adding a tablespoon of a higher-fat ingredient (peanut butter, a little cream, full-fat Greek yogurt) per pint makes a churned protein ice cream scoop much more easily the next day.
+          </p>
+        </div>
+
+        <div id="no-churn" class="scroll-mt-24">
+          <h2 class="text-3xl font-black text-gray-900 mt-16 mb-6">
+            7. Method 4: No-Churn Freezer Method
+          </h2>
+
+          <p>
+            With no machine and no blender, you can still make it with a fork and patience.
+          </p>
+
+          <ol>
+            <li>Make the base thicker than for the other methods: 1 scoop to about 1 cup of milk plus 1 tablespoon of pudding mix or ½ cup of Greek yogurt.</li>
+            <li>Pour it into a shallow metal or glass dish, which freezes faster and more evenly than a deep tub.</li>
+            <li>Every 30-45 minutes for 2-4 hours, stir it hard with a fork, breaking up the frozen edges and mixing them into the softer middle.</li>
+            <li>When it holds a scoop, eat it, or cover it and freeze. If it sets rock hard, let it soften on the counter for 10-15 minutes.</li>
+          </ol>
+
+          <p>
+            The result is closer to a gelato or a granita than to soft serve, but it uses only a freezer. Casein makes the biggest difference here, because there is no machine to break up large crystals for you.
+          </p>
+        </div>
+
+        <div id="ratios" class="scroll-mt-24">
+          <h2 class="text-3xl font-black text-gray-900 mt-16 mb-6">
+            8. Ratios, Thickeners and Add-Ins
+          </h2>
+
+          <p>
+            Once the base works, these are the levers that change the texture. Change one at a time so you know which one helped.
+          </p>
+
+          <div class="overflow-hidden border border-gray-200 rounded-2xl my-8">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left">
+                <thead class="bg-gray-50 border-b border-gray-200">
+                  <tr>
+                    <th class="px-4 py-4 font-bold text-gray-600 text-sm">Ingredient</th>
+                    <th class="px-4 py-4 font-bold text-gray-600 text-sm">Amount per pint</th>
+                    <th class="px-4 py-4 font-bold text-gray-600 text-sm">What it does</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="bg-white border-b border-gray-100"><td class="px-4 py-3 font-bold text-gray-900">Sugar-free instant pudding mix</td><td class="px-4 py-3">1 Tbsp</td><td class="px-4 py-3">Thickens and adds flavor; the most-used fix for icy pints</td></tr>
+                  <tr class="bg-gray-50 border-b border-gray-100"><td class="px-4 py-3 font-bold text-gray-900">Xanthan or guar gum</td><td class="px-4 py-3">⅛-¼ tsp</td><td class="px-4 py-3">Strong thickener; too much turns gummy</td></tr>
+                  <tr class="bg-white border-b border-gray-100"><td class="px-4 py-3 font-bold text-gray-900">Greek yogurt or cottage cheese</td><td class="px-4 py-3">¼-½ cup</td><td class="px-4 py-3">Thickens, adds casein-rich protein and tang</td></tr>
+                  <tr class="bg-gray-50 border-b border-gray-100"><td class="px-4 py-3 font-bold text-gray-900">Cream cheese or peanut butter</td><td class="px-4 py-3">1 Tbsp</td><td class="px-4 py-3">A little fat makes it softer and richer</td></tr>
+                  <tr class="bg-white border-b border-gray-100"><td class="px-4 py-3 font-bold text-gray-900">Allulose or a sugar-free syrup</td><td class="px-4 py-3">To taste</td><td class="px-4 py-3">Allulose lowers the freezing point like sugar, so the pint stays softer</td></tr>
+                  <tr class="bg-gray-50 border-b border-gray-100"><td class="px-4 py-3 font-bold text-gray-900">Salt</td><td class="px-4 py-3">A pinch</td><td class="px-4 py-3">Makes vanilla and chocolate taste fuller</td></tr>
+                  <tr class="bg-white border-b border-gray-100"><td class="px-4 py-3 font-bold text-gray-900">Extra milk (after freezing)</td><td class="px-4 py-3">1-2 Tbsp per re-spin</td><td class="px-4 py-3">Fixes a powdery or crumbly Creami pint</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <p>
+            Sweeten more than tastes right at room temperature, since cold dulls sweetness. Flavored protein powders are already sweetened, so taste the base before you add anything. Sugar alcohols such as erythritol can freeze harder and can upset some stomachs in a full pint; if a pint bothers you, check the powder and the pudding mix labels first.
+          </p>
+        </div>
+
+        <div id="cost" class="scroll-mt-24">
+          <h2 class="text-3xl font-black text-gray-900 mt-16 mb-6">
+            9. What a Pint Costs: Homemade vs Store-Bought
+          </h2>
+
+          <p>
+            Prices below were checked on December 18, 2026 on each brand's own store, at the one-time price (no subscription discount). A pint is 1 scoop plus 1½ cups of whole milk. Milk is priced at the US city average for a gallon of whole milk in November 2026 from the Bureau of Labor Statistics, $4.187 a gallon, or about $0.26 a cup with 8 g of protein. Pudding mix and sweetener are not included and add roughly a few cents to a quarter a pint depending on what you use.
+          </p>
+
+          <h3>Homemade pint, by powder</h3>
+
+          <div class="overflow-hidden border border-gray-200 rounded-2xl my-8">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-sm">
+                <thead class="bg-gray-50 border-b border-gray-200">
+                  <tr>
+                    <th class="px-3 py-3 font-bold text-gray-600">Powder</th>
+                    <th class="px-3 py-3 font-bold text-gray-600">Price</th>
+                    <th class="px-3 py-3 font-bold text-gray-600">Servings × protein</th>
+                    <th class="px-3 py-3 font-bold text-gray-600">Per scoop</th>
+                    <th class="px-3 py-3 font-bold text-gray-600">Pint cost</th>
+                    <th class="px-3 py-3 font-bold text-gray-600">Pint protein</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {POWDERS.map((p, i) => (
+                    <tr class={i % 2 ? "bg-gray-50 border-b border-gray-100" : "bg-white border-b border-gray-100"}>
+                      <td class="px-3 py-3 font-bold text-gray-900">{p.name}<br /><span class="font-normal text-gray-500">{p.source}</span></td>
+                      <td class="px-3 py-3">{p.price}</td>
+                      <td class="px-3 py-3">{p.servings} × {p.protein} g</td>
+                      <td class="px-3 py-3">{p.scoop}</td>
+                      <td class="px-3 py-3 font-bold">{p.pint}</td>
+                      <td class="px-3 py-3">{p.pintProtein} g</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <h3>Cost per 25 g of protein</h3>
+
+          <div class="overflow-hidden border border-gray-200 rounded-2xl my-8">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-sm">
+                <thead class="bg-gray-50 border-b border-gray-200">
+                  <tr>
+                    <th class="px-3 py-3 font-bold text-gray-600">Option</th>
+                    <th class="px-3 py-3 font-bold text-gray-600">Powder alone, per 25 g</th>
+                    <th class="px-3 py-3 font-bold text-gray-600">Finished pint, per 25 g</th>
+                    <th class="px-3 py-3 font-bold text-gray-600">Note</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {POWDERS.map((p, i) => (
+                    <tr class={i % 2 ? "bg-gray-50 border-b border-gray-100" : "bg-white border-b border-gray-100"}>
+                      <td class="px-3 py-3 font-bold text-gray-900">{p.name}</td>
+                      <td class="px-3 py-3">{p.per25}</td>
+                      <td class="px-3 py-3 font-bold">{p.pint25}</td>
+                      <td class="px-3 py-3">{p.note}</td>
+                    </tr>
+                  ))}
+                  <tr class="bg-white border-b border-gray-100"><td class="px-3 py-3 font-bold text-gray-900">Protein Pints, 16 oz (Target)</td><td class="px-3 py-3">-</td><td class="px-3 py-3 font-bold">$5.83</td><td class="px-3 py-3">$6.99 a pint, 30 g listed</td></tr>
+                  <tr class="bg-gray-50 border-b border-gray-100"><td class="px-3 py-3 font-bold text-gray-900">Swoop, 1 pt (Target)</td><td class="px-3 py-3">-</td><td class="px-3 py-3 font-bold">$5.83</td><td class="px-3 py-3">$6.99 a pint, 30 g listed</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <p>
+            The finished pint is cheaper per gram than the powder on its own because the milk adds 12 g of protein for about $0.39. Cost per 25 g = price ÷ (servings × grams of protein) × 25; for the pint, it is the pint's cost divided by its protein, times 25.
+          </p>
+
+          <h3>Store pints, by price</h3>
+
+          <div class="overflow-hidden border border-gray-200 rounded-2xl my-8">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-sm">
+                <thead class="bg-gray-50 border-b border-gray-200">
+                  <tr>
+                    <th class="px-3 py-3 font-bold text-gray-600">Pint (Target, Dec 18, 2026)</th>
+                    <th class="px-3 py-3 font-bold text-gray-600">Price</th>
+                    <th class="px-3 py-3 font-bold text-gray-600">Protein listed</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="bg-white border-b border-gray-100"><td class="px-3 py-3 font-bold text-gray-900">Protein Pints (Cookies and Cream, Chocolate, Mint Chip, Coffee and others)</td><td class="px-3 py-3">$6.99</td><td class="px-3 py-3">30 g a pint (10 g a serving, 3 servings)</td></tr>
+                  <tr class="bg-gray-50 border-b border-gray-100"><td class="px-3 py-3 font-bold text-gray-900">Swoop (Peanut Butter Chip Blitz, Mighty Mint Chip, Jumpin' Java Chip)</td><td class="px-3 py-3">$6.99</td><td class="px-3 py-3">30 g a pint (10 g a serving, 3 servings)</td></tr>
+                  <tr class="bg-white border-b border-gray-100"><td class="px-3 py-3 font-bold text-gray-900">Halo Top light ice cream (Sea Salt Caramel, Peanut Butter Cup and others)</td><td class="px-3 py-3">$4.79-$4.99</td><td class="px-3 py-3">A light ice cream, not sold on protein; check the flavor's label</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <p>
+            Protein per pint for Protein Pints and Swoop comes from their retailer nutrition listings (10 g a serving, 3 servings a pint). Store prices change often and vary by location; the Target prices are what its website showed on December 18, 2026.
+          </p>
+        </div>
+
+        <div id="mistakes" class="scroll-mt-24 mt-16">
+          <h2 class="text-3xl font-black text-gray-900 mb-6">
+            10. Common Mistakes With Protein Ice Cream
+          </h2>
+
+          <div class="space-y-6 my-8">
+            <div class="bg-red-50 border border-red-100 rounded-2xl p-6">
+              <h3 class="text-lg font-bold text-red-900 mt-0 mb-2">Using only whey and no thickener</h3>
+              <p class="text-gray-700 text-sm m-0">Whey freezes thin and icy. Use casein or a blend, or add a spoon of pudding mix or Greek yogurt.</p>
+            </div>
+            <div class="bg-red-50 border border-red-100 rounded-2xl p-6">
+              <h3 class="text-lg font-bold text-red-900 mt-0 mb-2">Spinning too soon</h3>
+              <p class="text-gray-700 text-sm m-0">A Creami pint needs about 24 hours to freeze solid all the way through. A soft center spins into a soupy mess.</p>
+            </div>
+            <div class="bg-red-50 border border-red-100 rounded-2xl p-6">
+              <h3 class="text-lg font-bold text-red-900 mt-0 mb-2">Freezing the pint on a slope</h3>
+              <p class="text-gray-700 text-sm m-0">A tilted pint freezes with a high side that the blade hits first. Freeze it on a flat shelf.</p>
+            </div>
+            <div class="bg-red-50 border border-red-100 rounded-2xl p-6">
+              <h3 class="text-lg font-bold text-red-900 mt-0 mb-2">Giving up after a powdery first spin</h3>
+              <p class="text-gray-700 text-sm m-0">Powdery is normal for low-sugar bases. Add 1-2 tablespoons of milk and re-spin.</p>
+            </div>
+            <div class="bg-red-50 border border-red-100 rounded-2xl p-6">
+              <h3 class="text-lg font-bold text-red-900 mt-0 mb-2">Under-sweetening</h3>
+              <p class="text-gray-700 text-sm m-0">Cold dulls sweetness. Taste the base and make it a little sweeter than you would drink it.</p>
+            </div>
+            <div class="bg-red-50 border border-red-100 rounded-2xl p-6">
+              <h3 class="text-lg font-bold text-red-900 mt-0 mb-2">Paying store-pint prices every day</h3>
+              <p class="text-gray-700 text-sm m-0">At $6.99 for 30 g, a store pint is about $5.83 per 25 g of protein; a homemade casein pint was $1.12-$1.62.</p>
+            </div>
+          </div>
+        </div>
+
+        <div id="faq" class="scroll-mt-24 mt-16">
+          <h2 class="text-3xl font-black text-gray-900 mb-6">
+            11. Frequently Asked Questions
+          </h2>
+
+          <div class="faq-list">
+            {FAQS.map((f) => (
+              <details class="faq-item">
+                <summary><h3>{f.q}</h3></summary>
+                <div class="faq-answer"><p>{f.a}</p></div>
+              </details>
+            ))}
+          </div>
+        </div>
+
+        <div class="mt-16">
+          <h2 class="text-3xl font-black text-gray-900 mb-6">Related Guides</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <a href="/best-protein-powder-for-ninja-creami/" class="bg-gray-50 border border-gray-200 rounded-2xl p-6 hover:shadow-md transition-shadow no-underline group">
+              <p class="text-[#FF4500] font-black text-xs uppercase tracking-widest mb-2">Buyer's Guide</p>
+              <h3 class="text-gray-900 font-bold text-lg group-hover:text-[#1E90FF] transition-colors">Best Protein Powder for Ninja Creami</h3>
+              <p class="text-gray-500 text-sm mt-2">The tubs that freeze creamiest, ranked.</p>
+            </a>
+            <a href="/best-micellar-casein-protein-powder/" class="bg-gray-50 border border-gray-200 rounded-2xl p-6 hover:shadow-md transition-shadow no-underline group">
+              <p class="text-[#FF4500] font-black text-xs uppercase tracking-widest mb-2">Buyer's Guide</p>
+              <h3 class="text-gray-900 font-bold text-lg group-hover:text-[#1E90FF] transition-colors">Best Micellar Casein Protein Powder</h3>
+              <p class="text-gray-500 text-sm mt-2">The thickest powders for pudding and ice cream.</p>
+            </a>
+            <a href="/casein-protein-price/" class="bg-gray-50 border border-gray-200 rounded-2xl p-6 hover:shadow-md transition-shadow no-underline group">
+              <p class="text-[#FF4500] font-black text-xs uppercase tracking-widest mb-2">Cost Guide</p>
+              <h3 class="text-gray-900 font-bold text-lg group-hover:text-[#1E90FF] transition-colors">Casein Protein Price</h3>
+              <p class="text-gray-500 text-sm mt-2">Every casein tub priced per 25 g of protein.</p>
+            </a>
+          </div>
+        </div>
+
+        <div class="mt-16 bg-gray-900 text-white rounded-2xl p-6 md:p-8">
+          <h2 class="text-2xl font-black text-white mb-4">The Bottom Line</h2>
+          <p class="text-gray-300 leading-relaxed mb-4">
+            Protein ice cream is a frozen protein shake, broken back up into small crystals. Blend 1 scoop with about 1½ cups of milk, freeze it, and spin it in a Ninja Creami, blend it from cubes, churn it, or stir it by hand. Use casein or a whey-casein blend for a creamy pint; whey alone needs a thickener and a re-spin.
+          </p>
+          <p class="text-gray-300 leading-relaxed mb-4">
+            It is also far cheaper than buying it. On December 18, 2026 a homemade casein pint with about 37 g of protein cost $1.66-$2.39, while a 30 g Protein Pints or Swoop pint was $6.99 at Target. If you want to stock up, start with our <a href="/best-casein-protein-powder/" class="text-white underline">best casein protein powder</a> picks.
+          </p>
+        </div>
+
+        <MoreInCategory category="Casein and Before-Bed Protein" links={moreInCategory} />
+
+        <AuthorBio />
+      </div>
+    </div>
+  </article>
+</Layout>
