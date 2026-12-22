@@ -1,6 +1,6 @@
 ---
 name: daily-publish
-description: The daily topic run. Adds 2-4 pages a day to the best-earning but thinnest topic in data/topics.json (Bing-first), wires them into the topic map, runs every gate, and opens ONE pull request for the day. Never pushes to main and never merges. Use when the daily publishing Routine fires, or when asked to run the daily batch manually.
+description: The daily topic run. Adds 2-4 pages a day to the best-earning but thinnest topic in data/topics.json (Bing-first), wires them into the topic map, runs every gate, opens ONE pull request for the day and merges it into main once every gate and the Vercel check pass. Never pushes to main directly. Use when the daily publishing Routine fires, or when asked to run the daily batch manually.
 ---
 
 # Daily publish run
@@ -47,10 +47,16 @@ Where this section disagrees with anything below it, this section wins.
    commit (the hub, breadcrumbs, "Everything Else" and Related Guides blocks then
    update themselves). `npm run validate:all` must pass (it includes
    `topics:score --check`, which fails if a page is in no topic).
-8. **Publish = a pull request.** Branch `daily/<YYYY-MM-DD>` from `main`, commit,
-   push, open a PR listing each URL with its topic and type. **Never push to main,
-   never merge.** The owner merges. After merge, the `postbuild` hook sends only the
-   new or changed URLs to IndexNow.
+8. **Publish = a pull request, merged the same day** (owner's decision, 22 Dec 2026; it
+   replaces the earlier "never merge" rule). Branch `daily/<YYYY-MM-DD>` from `main`,
+   commit, push, open a PR into `main` listing each URL with its topic and type. Then
+   merge that PR yourself, with a merge commit (not a squash, so `[skip-dates]` commits
+   keep working), only when all of these hold: `npm run validate:all` and
+   `npm run build` pass on the final commit, the PR's Vercel check is green, and GitHub
+   reports no conflicts. If any fails, leave the PR open and notify the owner. Merge only
+   the PR this run opened. **Never push to main directly.** After the merge, check that
+   the new URLs answer 200 on the live site. The `postbuild` hook sends the new or
+   changed URLs to IndexNow.
 9. **Dates.** dateModified and sitemap lastmod come from the last git commit that
    touched the page. Only a real content change may move them: a commit that only
    changes markup, links or schema must have `[skip-dates]` in its subject.
