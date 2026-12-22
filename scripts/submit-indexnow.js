@@ -36,6 +36,42 @@ const arg = (name) => {
 const ALL = process.argv.includes('--all');
 const DRY = process.argv.includes('--dry-run');
 const ONLY = arg('--urls');
+//   --live             send every URL in the sitemap already live (manual catch-up).
+const LIVE = !AUTO && process.argv.includes('--live');
+
+// `npm run indexnow -- --urls-file <file>` submits only the paths/URLs listed in the
+// file (one per line), e.g. a one-off list of removed URLs. `--dry-run` lists what
+// would be submitted and submits nothing.
+const FILE_IDX = process.argv.indexOf('--urls-file');
+const URLS_FILE = FILE_IDX > -1 ? process.argv[FILE_IDX + 1] : null;
+
+// Removed URLs (Dec 3, 2026: Bing Webmaster asked to "Notify IndexNow of dead links").
+// Bing keeps recrawling URLs that now 301/404 until it is told, and they are never in
+// the sitemap. So an auto (production) run also submits the URLs this deploy removes:
+// every URL in the LIVE sitemap (still the previous deployment while this build runs)
+// that the new dist/ sitemap dropped, and every concrete vercel.json redirect source
+// that still answers 200 live (a redirect this deploy adds).
+async function removedByThisDeploy(built) {
+  const removed = new Set();
+  try {
+    const fresh = new Set(built);
+    for (const u of (await liveEntries()).keys()) if (!fresh.has(u)) removed.add(u);
+    const vercel = JSON.parse(await readFile(join(process.cwd(), 'vercel.json'), 'utf8'));
+    const sources = (vercel.redirects || [])
+      .filter((r) => !r.has && /^\/[^:*()]*$/.test(r.source))
+      .map((r) => SITE + r.source)
+      .filter((u) => !fresh.has(u));
+    for (let i = 0; i < sources.length; i += 20) {
+      await Promise.all(sources.slice(i, i + 20).map(async (u) => {
+        const r = await fetch(u, { method: 'HEAD', redirect: 'manual' }).catch(() => null);
+        if (r && r.status === 200) removed.add(u);
+      }));
+    }
+  } catch (err) {
+    console.log(`[indexnow] Could not work out removed URLs (${err.message}); submitting the sitemap only`);
+  }
+  return [...removed];
+}
 
 if (AUTO && !IS_VERCEL_PRODUCTION) {
   console.log(`[indexnow] Skipping auto-submit (VERCEL=${process.env.VERCEL}, VERCEL_ENV=${process.env.VERCEL_ENV})`);
@@ -108,13 +144,24 @@ async function submit(urlList) {
 }
 
 try {
-  const built = await builtEntries();
   let urls;
-  if (ONLY !== null) {
+  if (URLS_FILE) {
+    urls = [...new Set((await readFile(URLS_FILE, 'utf8')).split('\n').map((l) => l.trim())
+      .filter((l) => l.startsWith('/') || l.startsWith(SITE)).map((l) => (l.startsWith('/') ? SITE + l : l)))];
+    if (urls.length > 10000) throw new Error(`${urls.length} URLs: IndexNow takes at most 10,000 per request`);
+  } else if (ONLY !== null) {
     urls = ONLY.split(',').map((u) => u.trim()).filter(Boolean).map((u) => (u.startsWith('http') ? u : `${SITE}${u.startsWith('/') ? '' : '/'}${u}`));
+  } else if (LIVE) {
+    urls = [...(await liveEntries()).keys()];
   } else {
+    const built = await builtEntries();
     if (built.size === 0) throw new Error('No URLs found. Run `astro build` first.');
     urls = ALL ? [...built.keys()] : await changedUrls(built);
+    if (AUTO) {
+      const removed = await removedByThisDeploy([...built.keys()]);
+      if (removed.length) console.log(`[indexnow] + ${removed.length} URL(s) removed by this deploy`);
+      urls = [...new Set([...urls, ...removed])];
+    }
   }
   if (urls.length === 0) {
     console.log('[indexnow] Nothing new or changed; nothing sent.');

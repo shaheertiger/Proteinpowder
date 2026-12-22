@@ -16,3 +16,10 @@ powder" (`Keyword, Intent, Volume, Keyword Difficulty, CPC (USD), SERP Features`
 write for the day's pillar and to set each article's primary keyword. When a newer
 export arrives, add it alongside this one with its date in the filename. The daily run
 uses the newest file.
+
+## Bing Amazon-buyer keywords
+
+`bing-amazon-keywords_<date>.csv` comes from `node scripts/bing-amazon-keywords.mjs`: Bing
+Webmaster related keywords for Amazon-intent seeds, filtered to buyer queries about supplements
+the site covers, with the existing page (if any) for each. `.raw.json` caches the API rows so the
+filter can be re-run that day without calling Bing again. `.md` is that day's summary.
