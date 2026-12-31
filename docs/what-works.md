@@ -6,6 +6,13 @@ description rewrite: the answer in the title, the exact query in the H1 and firs
 sentence, FAQ entries for that query, and a real content update. At most 5 pages a
 week. Judge each after 14 days against the same query in `npm run bing`.
 
+Price corrections, 2026-12-31 (not click-rate rewrites): Kirkland whey rose to $64.99 in
+warehouses and $69.99 online, so three pages quoted a price about 30% too low.
+`/kirkland-protein-powder-review/` got a new title ("...25 g Whey at About $0.70 per 25 g" →
+"Kirkland Protein Powder Review 2026: 25 g Whey, Now $64.99") and description;
+`/how-much-is-costco-protein-powder/` and `/best-costco-protein-powder/` got new
+descriptions only. Baselines are the 2026-12-31 Bing pull. Look again on 2027-01-14.
+
 | Date | URL | Query | Before (impr., clicks, CTR, pos.) | Change | Judge on | After (14 days) | Verdict |
 |---|---|---|---|---|---|---|---|
 | 2026-12-12 | /best-protein-powder-for-weight-gain/ | best weight gain protein powder (11 impr., 0 clicks, pos. 7.9); also weight gain protein powder (8, pos. 6.4), top weight gaining protein powder (5, pos. 4.4) | Page: 250 impr., 2 clicks, 0.8% CTR, pos. 6.8 (Bing, 28 days to Dec 12) | Title "6 Best Weight Gain Protein Powders in 2026: Up to 1,250 Calories" → "Best Weight Gain Protein Powder 2026: 6 Picks, 1,250 Calories" (exact query first); description leads with the query and a dated price ($7.19 a serving); H1 and first sentence now use the exact query; badge Updated December 2026; content: dated brand-site price table (Dec 8, 2026) for 7 gainer bags with cost per serving, per 1,000 calories and per 25 g; 3 new FAQs with the exact Bing queries | 2026-12-26 | | |
