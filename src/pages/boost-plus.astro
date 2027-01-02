@@ -1,0 +1,716 @@
+---
+import Layout from "../layouts/Layout.astro";
+import ArticleHeader from "../components/ArticleHeader.astro";
+import TableOfContents from "../components/TableOfContents.astro";
+import MoreInCategory from "../components/MoreInCategory.astro";
+import AuthorBio from "../components/AuthorBio.astro";
+import { AUTHORS, DEFAULT_AUTHOR, authorSchema } from "../data/authors";
+import { SITE_NAME, SITE_URL } from "../data/site";
+import { pageDates } from "../data/dates";
+
+const moreInCategory = [
+  {
+    "title": "Boost Very High Calorie",
+    "url": "/boost-very-high-calorie/"
+  },
+  {
+    "title": "Best Weight Gain Protein Powder",
+    "url": "/best-protein-powder-for-weight-gain/"
+  },
+  {
+    "title": "Protein Shakes for Weight Gain",
+    "url": "/protein-shakes-for-weight-gain/"
+  },
+  {
+    "title": "What Is a Mass Gainer?",
+    "url": "/what-is-a-mass-gainer/"
+  }
+];
+const author = AUTHORS[DEFAULT_AUTHOR];
+const dates = pageDates(Astro.url.pathname, { published: "2027-01-02", modified: "2027-01-02" });
+const title = "Boost Plus 2027: 360 Calories, 14 g Protein, $2.34 a Carton";
+const description =
+  "Boost Plus has 360 calories, 14 g of protein and 20 to 22 g of sugar in 8 fl oz, for about $2.34 a carton. Label, prices, and Boost Plus vs Ensure Plus.";
+
+// Labels: Nestlé Medical Hub product sheets for Boost Plus (carton, and retail vanilla, chocolate, strawberry), Jan 2, 2027.
+// Prices: Carewell, Vitality Medical and CWI Medical product pages read Jan 2, 2027. Hy-Vee read Dec 30, 2026 for our
+// Ensure price check. Walmart: 12-pack prices shown in search results on Jan 2, 2027 (undated snapshots).
+// Cost per 25 g = price / (bottles x 14 g) x 25. Per 1,000 calories = price / (bottles x 360) x 1,000.
+const CHECKED = "January 2, 2027";
+const PRICES = [
+  {
+    "name": "Boost Plus, Very Vanilla cartons, case of 24",
+    "price": 56.18,
+    "url": "https://www.carewell.com/product/boost-plus-balanced-nutritional-drink-very-vanilla/",
+    "seller": "Carewell"
+  },
+  {
+    "name": "Boost Plus, Rich Chocolate cartons, case of 12",
+    "price": 45.74,
+    "url": "https://www.carewell.com/product/boost-plus-balanced-nutritional-drink-carton-8-oz-rich-chocolate/",
+    "seller": "Carewell"
+  },
+  {
+    "name": "Boost Plus, Creamy Strawberry bottles, pack of 6",
+    "price": 17.78,
+    "url": "https://www.carewell.com/product/boost-plus-balanced-nutritional-drink-bottle-8-oz-creamy-strawberry/",
+    "seller": "Carewell"
+  },
+  {
+    "name": "Boost Plus, Very Vanilla cartons, case of 24",
+    "price": 61.92,
+    "url": "https://www.vitalitymedical.com/boost-plus-tetra-briks.html",
+    "seller": "Vitality Medical"
+  },
+  {
+    "name": "Boost Plus, Creamy Strawberry bottles, pack of 6",
+    "price": 20.96,
+    "url": "https://www.vitalitymedical.com/boost-plus-tetra-briks.html",
+    "seller": "Vitality Medical"
+  },
+  {
+    "name": "Boost Plus, Vanilla, case of 24",
+    "price": 37.25,
+    "url": "https://www.cwimedical.com/boost-nutritional-drinks/boost-plus-nutritional-drink-boost-pl",
+    "seller": "CWI Medical"
+  },
+  {
+    "name": "Boost Plus, 12-pack",
+    "price": 22.32,
+    "url": "https://www.walmart.com/ip/5151488200",
+    "seller": "Walmart"
+  }
+];
+const LOW = Math.min(...PRICES.map((p) => p.price));
+const HIGH = Math.max(...PRICES.map((p) => p.price));
+
+const FAQS = [
+  {
+    "q": "boost plus",
+    "a": "Boost Plus is Nestlé's high-calorie nutrition drink. An 8 fl oz serving has 360 calories, 14 g of protein, 14 g of fat and 20 to 22 g of sugar. A case of 24 vanilla cartons was $56.18 at Carewell on January 2, 2027, or $2.34 each."
+  },
+  {
+    "q": "boost plus nutrition facts",
+    "a": "Per 8 fl oz of vanilla: 360 calories, 14 g of protein, 14 g of fat (1.5 g saturated), 47 g of carbohydrate, 20 g of added sugar, 4 g of fiber and 170 mg of sodium. Chocolate has 22 g of sugar."
+  },
+  {
+    "q": "boost plus calories",
+    "a": "Boost Plus has 360 calories in 8 fl oz. That is 120 more than Boost Original and 170 fewer than Boost Very High Calorie."
+  },
+  {
+    "q": "boost vs ensure",
+    "a": "Like for like they are close. Boost Plus has 360 calories and 14 g of protein. Ensure Plus has 350 calories and 16 g in the store bottle. Boost Plus was cheaper than that bottle at both stores where we saw the two side by side. Choose by taste and price."
+  },
+  {
+    "q": "Is Boost Plus good for weight gain?",
+    "a": "Yes, when you drink it as well as your meals. One a day adds 2,520 calories a week. If you can only manage a small drink, Boost Very High Calorie gives 530 calories in the same size."
+  },
+  {
+    "q": "How many Boost Plus can I drink a day?",
+    "a": "Carewell's guidance is no more than three a day. Most people do well with one or two. Ask a dietitian before using it in place of meals."
+  },
+  {
+    "q": "What is the difference between Boost and Boost Plus?",
+    "a": "Boost Original has 240 calories and 10 g of protein. Boost Plus has 360 calories, 14 g of protein and 4 g of fiber. Plus is for gaining weight, and Original is a lighter top-up."
+  },
+  {
+    "q": "Does Boost Plus have lactose?",
+    "a": "Nestlé lists it as suitable for lactose intolerance, but not for galactosemia. It contains milk and soy protein, so avoid it if you have a milk or soy allergy."
+  },
+  {
+    "q": "Can people with diabetes drink Boost Plus?",
+    "a": "Only if their care team agrees. It has 47 g of carbohydrate and 20 to 22 g of added sugar. Nestlé makes Boost Glucose Control with 190 calories and far less carbohydrate."
+  }
+];
+
+const schema = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
+        { "@type": "ListItem", position: 2, name: "Weight Gain Protein Powder", item: `${SITE_URL}/weight-gain-protein-powder/` },
+        { "@type": "ListItem", position: 3, name: "Boost Plus", item: `${SITE_URL}/boost-plus/` },
+      ],
+    },
+    {
+      "@type": "FAQPage",
+      mainEntity: FAQS.map((f) => ({
+        "@type": "Question",
+        name: f.q,
+        acceptedAnswer: { "@type": "Answer", text: f.a },
+      })),
+    },
+    {
+      "@type": "Article",
+      headline: title,
+      description: description,
+      author: authorSchema(),
+      datePublished: dates.published,
+      dateModified: dates.modified,
+      publisher: { "@type": "Organization", name: SITE_NAME, url: SITE_URL },
+    },
+    {
+      "@type": "Product",
+      name: "Boost Plus Nutritional Drink",
+      description: `Pack prices for Boost Plus at Carewell, Vitality Medical, CWI Medical, Hy-Vee and Walmart, read ${CHECKED}.`,
+      brand: { "@type": "Brand", name: "Boost" },
+      offers: {
+        "@type": "AggregateOffer",
+        priceCurrency: "USD",
+        lowPrice: LOW.toFixed(2),
+        highPrice: HIGH.toFixed(2),
+        offerCount: PRICES.length,
+        offers: PRICES.map((p) => ({
+          "@type": "Offer",
+          name: p.name,
+          price: p.price.toFixed(2),
+          priceCurrency: "USD",
+          url: p.url,
+          seller: { "@type": "Organization", name: p.seller },
+        })),
+      },
+    },
+  ],
+};
+---
+
+<Layout
+  title={title}
+  description={description}
+  ogType="article"
+  article={{
+    publishedTime: dates.published,
+    modifiedTime: dates.modified,
+    author: author.name,
+    section: "Weight Gain Protein Powder",
+    tags: ["boost plus", "boost plus nutrition facts", "boost plus calories", "boost plus vs ensure plus", "boost vs ensure"],
+  }}
+  jsonLd={schema}
+>
+  <article class="relative overflow-hidden">
+    <ArticleHeader kicker={"Buyer Question"} badge={"Updated January 2027"} author={author} dates={dates} label="How we checked" mobileAd={false}>
+      <Fragment slot="title">Boost Plus</Fragment>
+      Nestlé's weight-gain shake by its current label: calories, protein, sugar and fiber, what each pack costs, and how it compares with Ensure Plus and the denser Boost.
+    </ArticleHeader>
+
+    <TableOfContents>
+      <a href="#short-answer">Quick Answer</a>
+      <a href="#facts">Nutrition Facts</a>
+      <a href="#price">Price</a>
+      <a href="#ensure">vs Ensure Plus</a>
+      <a href="#vhc">vs Boost Very High Calorie</a>
+      <a href="#cheaper">Cheaper Swaps</a>
+      <a href="#meal">Meal Replacement?</a>
+      <a href="#range">The Other Boosts</a>
+      <a href="#ingredients">Ingredients</a>
+      <a href="#who">Who It Is For</a>
+      <a href="#caution">Who Should Be Careful</a>
+      <a href="#how">How to Drink It</a>
+      <a href="#quality">Quality and Safety</a>
+      <a href="#mistakes">Common Mistakes</a>
+      <a href="#faq">FAQ</a>
+    </TableOfContents>
+
+    <div class="max-w-3xl mx-auto px-4 pb-16 lg:pb-24">
+      <div class="prose prose-lg prose-blue max-w-none text-gray-700 leading-relaxed">
+        <p class="lede">
+          Boost Plus is Nestlé's drink for gaining or holding weight. Each 8 fl oz serving has 360 calories, 14 g of protein and 20 to 22 g of sugar. A case of 24 vanilla cartons cost $56.18 at Carewell on January 2, 2027, or $2.34 a carton. It gives you 120 more calories than Boost Original and only 4 g more protein. So buy it for the calories. If you need the most in one small drink, Boost Very High Calorie has 530 and cost 27 cents more.
+        </p>
+
+        <p class="text-sm text-gray-500 border-l-4 border-gray-200 pl-4">
+          How we checked: nutrition figures come from Nestlé's own product sheets, downloaded on January 2, 2027. Prices at Carewell, Vitality Medical and CWI Medical were read on their product pages that day, and Hy-Vee's on December 30, 2026. Walmart prices are the ones shown for its listings in search results, which carry no date. We compared labels and prices; we did not taste the drink. This page is general information, not medical advice. Some links on this site may earn us a commission, which never changes a verdict.
+        </p>
+
+        <div id="short-answer" class="scroll-mt-24">
+          <h2 class="text-3xl font-black text-gray-900 mt-16 mb-6">
+            1. Is Boost Plus Worth Buying?
+          </h2>
+
+          <p>
+            Yes, for someone who needs steady extra calories and finds the denser drinks too heavy. No, if you are after protein.
+          </p>
+
+          <div class="overflow-hidden border border-gray-200 rounded-2xl my-8">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left">
+                <thead class="bg-gray-50 border-b border-gray-200">
+                  <tr><th class="px-4 py-4 font-bold text-gray-600 text-sm">Your goal</th><th class="px-4 py-4 font-bold text-gray-600 text-sm">Boost Plus?</th><th class="px-4 py-4 font-bold text-gray-600 text-sm">Better choice if not</th></tr>
+                </thead>
+                <tbody>
+                  <tr class="bg-white border-b border-gray-100"><td class="px-4 py-3 font-bold text-gray-900">Gain weight slowly</td><td class="px-4 py-3">Yes, one a day on top of meals</td><td class="px-4 py-3">Nothing wrong with it</td></tr>
+                  <tr class="bg-gray-50 border-b border-gray-100"><td class="px-4 py-3 font-bold text-gray-900">Gain weight on a tiny appetite</td><td class="px-4 py-3">It can work</td><td class="px-4 py-3">Boost Very High Calorie, 530 calories in the same size</td></tr>
+                  <tr class="bg-white border-b border-gray-100"><td class="px-4 py-3 font-bold text-gray-900">More protein</td><td class="px-4 py-3">No, 14 g is modest</td><td class="px-4 py-3">Boost High Protein, 20 g, or a 30 g shake</td></tr>
+                  <tr class="bg-gray-50 border-b border-gray-100"><td class="px-4 py-3 font-bold text-gray-900">Lowest price for the job</td><td class="px-4 py-3">Only at a discount</td><td class="px-4 py-3">Walmart's Equate Nutritional Shake Plus, or a homemade shake</td></tr>
+                  <tr class="bg-white border-b border-gray-100"><td class="px-4 py-3 font-bold text-gray-900">Lose weight</td><td class="px-4 py-3">No</td><td class="px-4 py-3">A lean shake at 150 to 160 calories</td></tr>
+                  <tr class="bg-gray-50 border-b border-gray-100"><td class="px-4 py-3 font-bold text-gray-900">Steady blood sugar</td><td class="px-4 py-3">Ask your care team</td><td class="px-4 py-3">A diabetes formula they approve</td></tr>
+                  <tr class="bg-white border-b border-gray-100"><td class="px-4 py-3 font-bold text-gray-900">Milk or soy allergy</td><td class="px-4 py-3">No. It contains both</td><td class="px-4 py-3">A plant formula without soy</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div id="facts" class="scroll-mt-24">
+          <h2 class="text-3xl font-black text-gray-900 mt-16 mb-6">
+            2. Boost Plus Nutrition Facts
+          </h2>
+
+          <p>
+            These numbers are from Nestlé's current sheets. Vanilla and strawberry match on everything that matters. Chocolate has a little more sugar and potassium.
+          </p>
+
+          <div class="overflow-hidden border border-gray-200 rounded-2xl my-8">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left">
+                <thead class="bg-gray-50 border-b border-gray-200">
+                  <tr><th class="px-4 py-4 font-bold text-gray-600 text-sm">Per 8 fl oz</th><th class="px-4 py-4 font-bold text-gray-600 text-sm">Vanilla and strawberry</th><th class="px-4 py-4 font-bold text-gray-600 text-sm">Chocolate</th></tr>
+                </thead>
+                <tbody>
+                  <tr class="bg-white border-b border-gray-100"><td class="px-4 py-3 font-bold text-gray-900">Calories</td><td class="px-4 py-3">360</td><td class="px-4 py-3">360</td></tr>
+                  <tr class="bg-gray-50 border-b border-gray-100"><td class="px-4 py-3 font-bold text-gray-900">Protein</td><td class="px-4 py-3">14 g</td><td class="px-4 py-3">14 g</td></tr>
+                  <tr class="bg-white border-b border-gray-100"><td class="px-4 py-3 font-bold text-gray-900">Total fat</td><td class="px-4 py-3">14 g (1.5 g saturated)</td><td class="px-4 py-3">14 g (1.5 g saturated)</td></tr>
+                  <tr class="bg-gray-50 border-b border-gray-100"><td class="px-4 py-3 font-bold text-gray-900">Carbohydrate</td><td class="px-4 py-3">47 g</td><td class="px-4 py-3">47 g</td></tr>
+                  <tr class="bg-white border-b border-gray-100"><td class="px-4 py-3 font-bold text-gray-900">Total sugars</td><td class="px-4 py-3">20 g, all added</td><td class="px-4 py-3">22 g, all added</td></tr>
+                  <tr class="bg-gray-50 border-b border-gray-100"><td class="px-4 py-3 font-bold text-gray-900">Fiber</td><td class="px-4 py-3">4 g</td><td class="px-4 py-3">4 g</td></tr>
+                  <tr class="bg-white border-b border-gray-100"><td class="px-4 py-3 font-bold text-gray-900">Sodium</td><td class="px-4 py-3">170 mg</td><td class="px-4 py-3">170 mg</td></tr>
+                  <tr class="bg-gray-50 border-b border-gray-100"><td class="px-4 py-3 font-bold text-gray-900">Potassium</td><td class="px-4 py-3">360 mg</td><td class="px-4 py-3">470 mg</td></tr>
+                  <tr class="bg-white border-b border-gray-100"><td class="px-4 py-3 font-bold text-gray-900">Iron</td><td class="px-4 py-3">4.5 mg</td><td class="px-4 py-3">4.5 mg</td></tr>
+                  <tr class="bg-gray-50 border-b border-gray-100"><td class="px-4 py-3 font-bold text-gray-900">Vitamin K</td><td class="px-4 py-3">30 mcg</td><td class="px-4 py-3">30 mcg</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <p>
+            The calories split into 49 percent carbohydrate, 35 percent fat and 16 percent protein. It also carries 26 vitamins and minerals, most at about a quarter of the Daily Value.
+          </p>
+
+          <h3 class="text-2xl font-bold text-gray-900 mt-10 mb-4">Why websites disagree about the sugar and fiber</h3>
+
+          <p>
+            You will see Boost Plus listed with 18 g, 20 g, 22 g or 24 g of sugar, and with 1 g or 4 g of fiber. Part of that is flavor. The rest looks like an older label. Nestlé's 2022 chart showed 45 g of carbohydrate, 22 g of sugar and 1 g of fiber. Its current sheets show 47 g, 20 to 22 g and 4 g. Several stores still show the old panel next to the new carton.
+          </p>
+
+          <div class="bg-gray-900 text-white rounded-2xl p-6 lg:p-8 my-8">
+            <p class="text-xs font-black uppercase tracking-widest text-[#38BDF8] mb-3">What to trust</p>
+            <p class="text-xl font-bold text-white mb-3">Read the panel on the one in your hand</p>
+            <p class="text-gray-300 leading-relaxed m-0">If it says 4 g of fiber, you have the current recipe. If it says 1 g, it is older stock or an old listing. The calories and protein are the same either way: 360 and 14 g.</p>
+          </div>
+        </div>
+
+        <div id="price" class="scroll-mt-24">
+          <h2 class="text-3xl font-black text-gray-900 mt-16 mb-6">
+            3. How Much Boost Plus Costs
+          </h2>
+
+          <p>
+            Prices vary widely. The same 8 fl oz cost from $1.55 to $3.81.
+          </p>
+
+          <div class="overflow-hidden border border-gray-200 rounded-2xl my-8">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left">
+                <thead class="bg-gray-50 border-b border-gray-200">
+                  <tr><th class="px-4 py-4 font-bold text-gray-600 text-sm">Seller and pack</th><th class="px-4 py-4 font-bold text-gray-600 text-sm">Price</th><th class="px-4 py-4 font-bold text-gray-600 text-sm">Each</th><th class="px-4 py-4 font-bold text-gray-600 text-sm">Per 1,000 calories</th><th class="px-4 py-4 font-bold text-gray-600 text-sm">Cost per 25 g of protein</th></tr>
+                </thead>
+                <tbody>
+                  <tr class="bg-white border-b border-gray-100"><td class="px-4 py-3 font-bold text-gray-900">CWI Medical, vanilla, case of 24 (shipping extra)</td><td class="px-4 py-3">$37.25</td><td class="px-4 py-3">$1.55</td><td class="px-4 py-3">$4.31</td><td class="px-4 py-3">$2.77</td></tr>
+                  <tr class="bg-gray-50 border-b border-gray-100"><td class="px-4 py-3 font-bold text-gray-900">Walmart, 12-pack on rollback (listing price)</td><td class="px-4 py-3">$19.87</td><td class="px-4 py-3">$1.66</td><td class="px-4 py-3">$4.60</td><td class="px-4 py-3">$2.96</td></tr>
+                  <tr class="bg-white border-b border-gray-100"><td class="px-4 py-3 font-bold text-gray-900">Walmart, 12-pack regular (listing price)</td><td class="px-4 py-3">$22.32</td><td class="px-4 py-3">$1.86</td><td class="px-4 py-3">$5.17</td><td class="px-4 py-3">$3.32</td></tr>
+                  <tr class="bg-gray-50 border-b border-gray-100"><td class="px-4 py-3 font-bold text-gray-900">Carewell, vanilla cartons, case of 24</td><td class="px-4 py-3">$56.18</td><td class="px-4 py-3">$2.34</td><td class="px-4 py-3">$6.50</td><td class="px-4 py-3">$4.18</td></tr>
+                  <tr class="bg-white border-b border-gray-100"><td class="px-4 py-3 font-bold text-gray-900">Hy-Vee, 6-pack (December 30)</td><td class="px-4 py-3">$14.59</td><td class="px-4 py-3">$2.43</td><td class="px-4 py-3">$6.75</td><td class="px-4 py-3">$4.34</td></tr>
+                  <tr class="bg-gray-50 border-b border-gray-100"><td class="px-4 py-3 font-bold text-gray-900">Vitality Medical, vanilla cartons, case of 24</td><td class="px-4 py-3">$61.92</td><td class="px-4 py-3">$2.58</td><td class="px-4 py-3">$7.17</td><td class="px-4 py-3">$4.61</td></tr>
+                  <tr class="bg-white border-b border-gray-100"><td class="px-4 py-3 font-bold text-gray-900">Carewell, strawberry bottles, pack of 6</td><td class="px-4 py-3">$17.78</td><td class="px-4 py-3">$2.96</td><td class="px-4 py-3">$8.23</td><td class="px-4 py-3">$5.29</td></tr>
+                  <tr class="bg-gray-50 border-b border-gray-100"><td class="px-4 py-3 font-bold text-gray-900">Vitality Medical, strawberry bottles, pack of 6</td><td class="px-4 py-3">$20.96</td><td class="px-4 py-3">$3.49</td><td class="px-4 py-3">$9.70</td><td class="px-4 py-3">$6.24</td></tr>
+                  <tr class="bg-white border-b border-gray-100"><td class="px-4 py-3 font-bold text-gray-900">Carewell, chocolate cartons, case of 12</td><td class="px-4 py-3">$45.74</td><td class="px-4 py-3">$3.81</td><td class="px-4 py-3">$10.59</td><td class="px-4 py-3">$6.81</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <p>
+            CWI's price is the lowest by a long way, so check it in the cart. The store charges shipping on top, and its page still shows the older label. Walmart's two prices came from different search results, and only one of them will be live when you look.
+          </p>
+
+          <h3 class="text-2xl font-bold text-gray-900 mt-10 mb-4">Cartons, bottles and flavors</h3>
+
+          <p>
+            Boost Plus comes in cartons and in plastic bottles, both 8 fl oz with the same label. Vanilla cartons were the easiest to buy by the case. Chocolate was patchy: Vitality Medical had most chocolate packs out of stock, and Carewell sold it only by the 12 at $3.81 each. If chocolate is the one they will drink, a supermarket 6-pack is the cheaper place to start.
+          </p>
+
+          <p>
+            Vitality Medical also asks for a prescription or a professional license before it ships Boost Plus. The Carewell and CWI pages showed no such rule.
+          </p>
+
+          <h3 class="text-2xl font-bold text-gray-900 mt-10 mb-4">What a month costs</h3>
+
+          <div class="overflow-hidden border border-gray-200 rounded-2xl my-8">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left">
+                <thead class="bg-gray-50 border-b border-gray-200">
+                  <tr><th class="px-4 py-4 font-bold text-gray-600 text-sm">A day</th><th class="px-4 py-4 font-bold text-gray-600 text-sm">Calories added</th><th class="px-4 py-4 font-bold text-gray-600 text-sm">30 days at $2.34</th><th class="px-4 py-4 font-bold text-gray-600 text-sm">30 days at $1.66</th></tr>
+                </thead>
+                <tbody>
+                  <tr class="bg-white border-b border-gray-100"><td class="px-4 py-3 font-bold text-gray-900">One</td><td class="px-4 py-3">360</td><td class="px-4 py-3">$70</td><td class="px-4 py-3">$50</td></tr>
+                  <tr class="bg-gray-50 border-b border-gray-100"><td class="px-4 py-3 font-bold text-gray-900">Two</td><td class="px-4 py-3">720</td><td class="px-4 py-3">$140</td><td class="px-4 py-3">$99</td></tr>
+                  <tr class="bg-white border-b border-gray-100"><td class="px-4 py-3 font-bold text-gray-900">Three</td><td class="px-4 py-3">1,080</td><td class="px-4 py-3">$211</td><td class="px-4 py-3">$149</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <p>
+            Medicare does not usually pay for nutrition drinks you take by mouth. Some Medicaid and Medicare Advantage plans may. The billing code on Nestlé's sheet is B4152.
+          </p>
+        </div>
+
+        <div id="ensure" class="scroll-mt-24">
+          <h2 class="text-3xl font-black text-gray-900 mt-16 mb-6">
+            4. Boost Plus vs Ensure Plus
+          </h2>
+
+          <p>
+            They are close rivals, and most people could swap one for the other. Ensure Plus is sold in two versions, which is where the confusion starts.
+          </p>
+
+          <div class="overflow-hidden border border-gray-200 rounded-2xl my-8">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left">
+                <thead class="bg-gray-50 border-b border-gray-200">
+                  <tr><th class="px-4 py-4 font-bold text-gray-600 text-sm">Per 8 fl oz</th><th class="px-4 py-4 font-bold text-gray-600 text-sm">Boost Plus</th><th class="px-4 py-4 font-bold text-gray-600 text-sm">Ensure Plus, store bottle</th><th class="px-4 py-4 font-bold text-gray-600 text-sm">Ensure Plus, 13 g version</th></tr>
+                </thead>
+                <tbody>
+                  <tr class="bg-white border-b border-gray-100"><td class="px-4 py-3 font-bold text-gray-900">Calories</td><td class="px-4 py-3">360</td><td class="px-4 py-3">350</td><td class="px-4 py-3">350</td></tr>
+                  <tr class="bg-gray-50 border-b border-gray-100"><td class="px-4 py-3 font-bold text-gray-900">Protein</td><td class="px-4 py-3">14 g</td><td class="px-4 py-3">16 g</td><td class="px-4 py-3">13 g</td></tr>
+                  <tr class="bg-white border-b border-gray-100"><td class="px-4 py-3 font-bold text-gray-900">Total sugars</td><td class="px-4 py-3">20 to 22 g</td><td class="px-4 py-3">19 to 22 g, by flavor</td><td class="px-4 py-3">22 g</td></tr>
+                  <tr class="bg-gray-50 border-b border-gray-100"><td class="px-4 py-3 font-bold text-gray-900">Carewell, case of 24</td><td class="px-4 py-3">$56.18 (cartons)</td><td class="px-4 py-3">$78.20 (bottles)</td><td class="px-4 py-3">$48.86</td></tr>
+                  <tr class="bg-white border-b border-gray-100"><td class="px-4 py-3 font-bold text-gray-900">Each</td><td class="px-4 py-3">$2.34</td><td class="px-4 py-3">$3.26</td><td class="px-4 py-3">$2.04</td></tr>
+                  <tr class="bg-gray-50 border-b border-gray-100"><td class="px-4 py-3 font-bold text-gray-900">Hy-Vee 6-pack (Dec. 30)</td><td class="px-4 py-3">$14.59</td><td class="px-4 py-3">$15.99</td><td class="px-4 py-3">Not seen</td></tr>
+                  <tr class="bg-white border-b border-gray-100"><td class="px-4 py-3 font-bold text-gray-900">Cost per 25 g of protein at Carewell</td><td class="px-4 py-3">$4.18</td><td class="px-4 py-3">$5.09</td><td class="px-4 py-3">$3.92</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <p>
+            Ensure Plus in the store bottle has 2 g more protein. Boost Plus has 4 g of fiber and was cheaper in both shops that sold the two side by side. The 13 g Ensure Plus was cheaper still at Carewell.
+          </p>
+
+          <p>
+            None of those gaps is big enough to matter more than taste. Buy a 6-pack of each, see which one gets finished, and then look for the best case price. Our <a href="/ensure-shakes-compared/">guide to the Ensure shakes</a> covers the rest of that range.
+          </p>
+        </div>
+
+        <div id="vhc" class="scroll-mt-24">
+          <h2 class="text-3xl font-black text-gray-900 mt-16 mb-6">
+            5. Boost Plus vs Boost Very High Calorie
+          </h2>
+
+          <p>
+            Before you buy a case of Plus, look at the drink next to it.
+          </p>
+
+          <div class="overflow-hidden border border-gray-200 rounded-2xl my-8">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left">
+                <thead class="bg-gray-50 border-b border-gray-200">
+                  <tr><th class="px-4 py-4 font-bold text-gray-600 text-sm">Per 8 fl oz carton</th><th class="px-4 py-4 font-bold text-gray-600 text-sm">Boost Plus (vanilla)</th><th class="px-4 py-4 font-bold text-gray-600 text-sm">Boost Very High Calorie</th></tr>
+                </thead>
+                <tbody>
+                  <tr class="bg-white border-b border-gray-100"><td class="px-4 py-3 font-bold text-gray-900">Calories</td><td class="px-4 py-3">360</td><td class="px-4 py-3">530</td></tr>
+                  <tr class="bg-gray-50 border-b border-gray-100"><td class="px-4 py-3 font-bold text-gray-900">Protein</td><td class="px-4 py-3">14 g</td><td class="px-4 py-3">22 g</td></tr>
+                  <tr class="bg-white border-b border-gray-100"><td class="px-4 py-3 font-bold text-gray-900">Total sugars</td><td class="px-4 py-3">20 g</td><td class="px-4 py-3">13 g</td></tr>
+                  <tr class="bg-gray-50 border-b border-gray-100"><td class="px-4 py-3 font-bold text-gray-900">Fat</td><td class="px-4 py-3">14 g</td><td class="px-4 py-3">26 g</td></tr>
+                  <tr class="bg-white border-b border-gray-100"><td class="px-4 py-3 font-bold text-gray-900">Fiber</td><td class="px-4 py-3">4 g</td><td class="px-4 py-3">0 g</td></tr>
+                  <tr class="bg-gray-50 border-b border-gray-100"><td class="px-4 py-3 font-bold text-gray-900">Carewell, each</td><td class="px-4 py-3">$2.34</td><td class="px-4 py-3">$2.61</td></tr>
+                  <tr class="bg-white border-b border-gray-100"><td class="px-4 py-3 font-bold text-gray-900">Per 1,000 calories</td><td class="px-4 py-3">$6.50</td><td class="px-4 py-3">$4.93</td></tr>
+                  <tr class="bg-gray-50 border-b border-gray-100"><td class="px-4 py-3 font-bold text-gray-900">Cost per 25 g of protein</td><td class="px-4 py-3">$4.18</td><td class="px-4 py-3">$2.97</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <p>
+            At the same store, the stronger drink costs 24 percent less per calorie and 29 percent less per gram of protein. It has less sugar too. Plus is still the better pick in three cases: 26 g of fat is too rich, the person needs the fiber, or a 530-calorie drink ruins the next meal. It also wins when you find it on sale, since at Walmart's $19.87 rollback the two cost about the same per calorie.
+          </p>
+
+          <p>
+            Full label and prices are in our <a href="/boost-very-high-calorie/">Boost Very High Calorie guide</a>.
+          </p>
+        </div>
+
+        <div id="cheaper" class="scroll-mt-24">
+          <h2 class="text-3xl font-black text-gray-900 mt-16 mb-6">
+            6. Cheaper Ways to Get the Same Calories
+          </h2>
+
+          <p>
+            Boost Plus is not the cheapest way to add 350 or so calories. These swaps do nearly the same job.
+          </p>
+
+          <div class="overflow-hidden border border-gray-200 rounded-2xl my-8">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left">
+                <thead class="bg-gray-50 border-b border-gray-200">
+                  <tr><th class="px-4 py-4 font-bold text-gray-600 text-sm">Option</th><th class="px-4 py-4 font-bold text-gray-600 text-sm">Each</th><th class="px-4 py-4 font-bold text-gray-600 text-sm">Calories</th><th class="px-4 py-4 font-bold text-gray-600 text-sm">Protein</th><th class="px-4 py-4 font-bold text-gray-600 text-sm">Per 1,000 calories</th><th class="px-4 py-4 font-bold text-gray-600 text-sm">Cost per 25 g of protein</th></tr>
+                </thead>
+                <tbody>
+                  <tr class="bg-white border-b border-gray-100"><td class="px-4 py-3 font-bold text-gray-900">Equate Nutritional Shake Plus, case of 24 (Walmart listing, Jan. 1)</td><td class="px-4 py-3">$1.34</td><td class="px-4 py-3">350</td><td class="px-4 py-3">13 g</td><td class="px-4 py-3">$3.82</td><td class="px-4 py-3">$2.57</td></tr>
+                  <tr class="bg-gray-50 border-b border-gray-100"><td class="px-4 py-3 font-bold text-gray-900">Boost Plus, 12-pack at $19.87 (Walmart listing)</td><td class="px-4 py-3">$1.66</td><td class="px-4 py-3">360</td><td class="px-4 py-3">14 g</td><td class="px-4 py-3">$4.60</td><td class="px-4 py-3">$2.96</td></tr>
+                  <tr class="bg-white border-b border-gray-100"><td class="px-4 py-3 font-bold text-gray-900">Boost Plus, case of 24 (Carewell)</td><td class="px-4 py-3">$2.34</td><td class="px-4 py-3">360</td><td class="px-4 py-3">14 g</td><td class="px-4 py-3">$6.50</td><td class="px-4 py-3">$4.18</td></tr>
+                  <tr class="bg-gray-50 border-b border-gray-100"><td class="px-4 py-3 font-bold text-gray-900">Rule 1 Mass Gainer, 16 servings (Dec. 8)</td><td class="px-4 py-3">$4.37</td><td class="px-4 py-3">1220</td><td class="px-4 py-3">40 g</td><td class="px-4 py-3">$3.59</td><td class="px-4 py-3">$2.73</td></tr>
+                  <tr class="bg-white border-b border-gray-100"><td class="px-4 py-3 font-bold text-gray-900">Serious Mass, 12 lb (Dec. 8)</td><td class="px-4 py-3">$7.19</td><td class="px-4 py-3">1250</td><td class="px-4 py-3">50 g</td><td class="px-4 py-3">$5.75</td><td class="px-4 py-3">$3.59</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <p>
+            Walmart's own version is the closest match: 10 fewer calories, 1 g less protein, and about a dollar less than a Carewell carton. It has no fiber. A mass gainer costs less per calorie than a full-price case of Boost Plus, but it needs mixing, and a full serving is a very large drink. Our <a href="/mass-gainer-price/">mass gainer price guide</a> lists 13 tubs and bags.
+          </p>
+
+          <p>
+            The bottle still has real advantages. It is sealed, it needs no fridge until you open it, a carer can hand it over without measuring anything, and you know exactly how much was finished.
+          </p>
+        </div>
+
+        <div id="meal" class="scroll-mt-24">
+          <h2 class="text-3xl font-black text-gray-900 mt-16 mb-6">
+            7. Can Boost Plus Replace a Meal?
+          </h2>
+
+          <p>
+            Now and then, yes. Nestlé describes it as suitable for supplemental use or as the only source of nutrition for a short time. At 360 calories with 26 vitamins and minerals it covers more than toast and tea would.
+          </p>
+
+          <p>
+            As a daily habit it falls short. Most adults need more than 14 g of protein at a meal to get through the day's target, and 20 g or more of added sugar is a lot to take in place of food. If you do use it for lunch, put something with it: a boiled egg, a yogurt or a handful of nuts brings the protein up to about 20 g.
+          </p>
+
+          <p>
+            Nestlé's sheet says it takes 1,185 mL, or five servings, to cover the daily amounts of 24 key vitamins and minerals. That is 1,800 calories. Living on it is a medical plan and should be run by a dietitian. If you want a shake that is built to stand in for a meal, see our <a href="/best-meal-replacement-shake/">best meal replacement shake</a> guide.
+          </p>
+        </div>
+
+        <div id="range" class="scroll-mt-24">
+          <h2 class="text-3xl font-black text-gray-900 mt-16 mb-6">
+            8. Boost Plus vs Boost Original and High Protein
+          </h2>
+
+          <p>
+            The three bottles look alike on a shelf, and the wrong one is easy to grab.
+          </p>
+
+          <div class="overflow-hidden border border-gray-200 rounded-2xl my-8">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left">
+                <thead class="bg-gray-50 border-b border-gray-200">
+                  <tr><th class="px-4 py-4 font-bold text-gray-600 text-sm">Per 8 fl oz</th><th class="px-4 py-4 font-bold text-gray-600 text-sm">Calories</th><th class="px-4 py-4 font-bold text-gray-600 text-sm">Protein</th><th class="px-4 py-4 font-bold text-gray-600 text-sm">Total sugars</th><th class="px-4 py-4 font-bold text-gray-600 text-sm">Fiber</th><th class="px-4 py-4 font-bold text-gray-600 text-sm">Buy it for</th></tr>
+                </thead>
+                <tbody>
+                  <tr class="bg-white border-b border-gray-100"><td class="px-4 py-3 font-bold text-gray-900">Boost Original (vanilla)</td><td class="px-4 py-3">240</td><td class="px-4 py-3">10 g</td><td class="px-4 py-3">15 g</td><td class="px-4 py-3">0 g</td><td class="px-4 py-3">A light top-up</td></tr>
+                  <tr class="bg-gray-50 border-b border-gray-100"><td class="px-4 py-3 font-bold text-gray-900">Boost High Protein (caramel sheet)</td><td class="px-4 py-3">250</td><td class="px-4 py-3">20 g</td><td class="px-4 py-3">11 g</td><td class="px-4 py-3">0 g</td><td class="px-4 py-3">Protein without many calories</td></tr>
+                  <tr class="bg-white border-b border-gray-100"><td class="px-4 py-3 font-bold text-gray-900">Boost Plus (vanilla)</td><td class="px-4 py-3">360</td><td class="px-4 py-3">14 g</td><td class="px-4 py-3">20 g</td><td class="px-4 py-3">4 g</td><td class="px-4 py-3">Gaining weight</td></tr>
+                  <tr class="bg-gray-50 border-b border-gray-100"><td class="px-4 py-3 font-bold text-gray-900">Boost Very High Calorie</td><td class="px-4 py-3">530</td><td class="px-4 py-3">22 g</td><td class="px-4 py-3">13 g</td><td class="px-4 py-3">0 g</td><td class="px-4 py-3">Gaining weight on a small appetite</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <p>
+            Plus means more calories. It does not mean more protein: High Protein beats it by 6 g with 110 fewer calories. Original and High Protein also contain stevia, and Boost Plus does not. The diabetes and clear versions are in our <a href="/boost-drinks-compared/">Boost drinks comparison</a>.
+          </p>
+        </div>
+
+        <div id="ingredients" class="scroll-mt-24">
+          <h2 class="text-3xl font-black text-gray-900 mt-16 mb-6">
+            9. What Is in Boost Plus
+          </h2>
+
+          <p>
+            Nestlé's vanilla sheet lists water, glucose syrup, sugar, canola oil and milk protein concentrate. Soy protein isolate, gum acacia, vitamins and minerals, fructooligosaccharides, chicory inulin, soy lecithin, natural flavor, salt and carrageenan each make up less than 2 percent.
+          </p>
+
+          <ul class="list-disc pl-6 space-y-2">
+            <li><strong>Calories:</strong> glucose syrup, sugar and canola oil. That is a sweet drink with added fat, which is what a weight-gain shake is.</li>
+            <li><strong>Protein:</strong> milk protein first, then a little soy. Both are complete proteins.</li>
+            <li><strong>Fiber:</strong> gum acacia, chicory inulin and fructooligosaccharides. Inulin-type fibers give some people gas, so start with half if your gut is sensitive.</li>
+            <li><strong>Sweeteners:</strong> sugar and glucose syrup only. No artificial sweeteners and no stevia are listed.</li>
+            <li><strong>Allergens:</strong> milk and soy.</li>
+            <li><strong>Diets:</strong> Nestlé lists it as gluten-free, kosher and suitable for lactose intolerance, but not for galactosemia. It is not vegan.</li>
+          </ul>
+
+          <p>
+            Some stores still print an older recipe with caseinates and a canola, sunflower and corn oil blend. The carton is the final word.
+          </p>
+        </div>
+
+        <div id="who" class="scroll-mt-24">
+          <h2 class="text-3xl font-black text-gray-900 mt-16 mb-6">
+            10. Who Should Drink Boost Plus
+          </h2>
+
+          <ul class="list-disc pl-6 space-y-2">
+            <li><strong>Older adults who are slowly losing weight.</strong> A Cochrane review of 62 trials found that protein and energy supplements gave older people a small, steady weight gain of about 2.2 percent. It did not show clear gains in strength. Most trials were rated poor quality.</li>
+            <li><strong>People getting over an illness</strong> who eat about half their usual meals.</li>
+            <li><strong>Hard gainers who want something easy.</strong> One a day adds 2,520 calories a week. A homemade shake costs less and has more protein; our <a href="/protein-shakes-for-weight-gain/">protein shakes for weight gain</a> start at around 650 calories.</li>
+            <li><strong>Anyone who found Very High Calorie too rich.</strong></li>
+          </ul>
+
+          <p>
+            If you lift weights and eat well, a tub is better value per serving of protein. Compare the options in our <a href="/best-protein-powder-for-weight-gain/">best weight gain protein powder</a> guide, or read <a href="/what-is-a-mass-gainer/">what a mass gainer is</a> first.
+          </p>
+
+          <p>
+            Weight loss that nobody planned is a reason to see a doctor, even if the shakes are helping. Teeth, mood, medicines and illness can all be behind it.
+          </p>
+        </div>
+
+        <div id="caution" class="scroll-mt-24">
+          <h2 class="text-3xl font-black text-gray-900 mt-16 mb-6">
+            11. Who Should Ask First
+          </h2>
+
+          <ul class="list-disc pl-6 space-y-2">
+            <li><strong>Diabetes:</strong> 47 g of carbohydrate, with 20 to 22 g of added sugar. Chocolate has 44 percent of the Daily Value for added sugar in one drink.</li>
+            <li><strong>Kidney disease:</strong> it has added potassium and phosphorus, and chocolate has 110 mg more potassium than vanilla. Ask your dietitian.</li>
+            <li><strong>Warfarin:</strong> 30 mcg of vitamin K a serving. Keep the amount steady from day to day and tell your clinic.</li>
+            <li><strong>Trouble swallowing:</strong> ask a speech therapist whether a plain nutrition drink is thick enough to be safe.</li>
+            <li><strong>Before a procedure:</strong> it is milky, so it does not count as a clear liquid.</li>
+            <li><strong>Tube feeding:</strong> follow the medical team's prescription only.</li>
+          </ul>
+        </div>
+
+        <div id="how" class="scroll-mt-24">
+          <h2 class="text-3xl font-black text-gray-900 mt-16 mb-6">
+            12. How to Use Boost Plus for Weight Gain
+          </h2>
+
+          <p>
+            If a dietitian has given you a plan, use it. Otherwise these habits make the calories count.
+          </p>
+
+          <ul class="list-disc pl-6 space-y-2">
+            <li><strong>Add it, do not swap it.</strong> Drink it after a meal or midway between two.</li>
+            <li><strong>One a day for two weeks.</strong> Weigh yourself once a week. Add a second only if the scale has not moved.</li>
+            <li><strong>Serve it cold and shake it first.</strong></li>
+            <li><strong>Split it if needed.</strong> Half mid-morning and half mid-afternoon is the same 360 calories.</li>
+            <li><strong>Close it, chill it, and finish it within 24 hours</strong> of opening. Do not freeze it.</li>
+            <li><strong>Raise the protein.</strong> A scoop of unflavored whey takes it from 14 g to about 35 g for roughly 100 more calories.</li>
+          </ul>
+
+          <h3 class="text-2xl font-bold text-gray-900 mt-10 mb-4">How many a day is too many?</h3>
+
+          <p>
+            Carewell's guidance is no more than three Boost Plus a day. Three add 1,080 calories and 60 to 66 g of sugar. Past two, a dietitian should be looking at the whole diet.
+          </p>
+
+          <h3 class="text-2xl font-bold text-gray-900 mt-10 mb-4">A homemade swap</h3>
+
+          <p>
+            One cup of whole milk, a banana and a tablespoon of peanut butter come to about 350 calories and 12 to 13 g of protein, using typical USDA values. That is very close to Boost Plus, with some fiber from the banana. It lacks the added vitamins, and it will not keep in a cupboard.
+          </p>
+        </div>
+
+        <div id="quality" class="scroll-mt-24">
+          <h2 class="text-3xl font-black text-gray-900 mt-16 mb-6">
+            13. Is Boost Plus Safe?
+          </h2>
+
+          <p>
+            It is a food from a major company with a full public label. We searched FDA's recall database on January 2, 2027 and found no recall listed for a Boost nutritional drink. That is a snapshot and not a guarantee.
+          </p>
+
+          <p>
+            No third-party seal was found (checked January 2, 2027, on NSF's Certified for Sport list). Few nutrition drinks carry one, and it mainly matters to athletes who are drug tested.
+          </p>
+
+          <p>
+            The side effects people mention most are mild stomach ones: nausea, gas or a change in bowel habits. They often settle. Stop and ask a doctor if you have vomiting, a rash or swelling, since milk and soy are both common allergens.
+          </p>
+        </div>
+
+        <div id="mistakes" class="scroll-mt-24">
+          <h2 class="text-3xl font-black text-gray-900 mt-16 mb-6">
+            14. Common Mistakes With Boost Plus
+          </h2>
+
+          <div class="space-y-6 my-8">
+            <div class="bg-red-50 border border-red-100 rounded-2xl p-6">
+              <h3 class="text-lg font-bold text-red-900 mt-0 mb-2">Thinking Plus means more protein</h3>
+              <p class="text-gray-700 text-sm m-0">It means more calories. Boost High Protein has 20 g against 14 g.</p>
+            </div>
+            <div class="bg-red-50 border border-red-100 rounded-2xl p-6">
+              <h3 class="text-lg font-bold text-red-900 mt-0 mb-2">Paying bottle prices for cartons</h3>
+              <p class="text-gray-700 text-sm m-0">The same drink ran from $1.55 to $3.81 in our check. Work out the price for one before you order.</p>
+            </div>
+            <div class="bg-red-50 border border-red-100 rounded-2xl p-6">
+              <h3 class="text-lg font-bold text-red-900 mt-0 mb-2">Never looking at Very High Calorie</h3>
+              <p class="text-gray-700 text-sm m-0">At Carewell it gave 47 percent more calories for 27 cents more.</p>
+            </div>
+            <div class="bg-red-50 border border-red-100 rounded-2xl p-6">
+              <h3 class="text-lg font-bold text-red-900 mt-0 mb-2">Drinking it just before dinner</h3>
+              <p class="text-gray-700 text-sm m-0">360 calories can take the edge off a small appetite for hours.</p>
+            </div>
+            <div class="bg-red-50 border border-red-100 rounded-2xl p-6">
+              <h3 class="text-lg font-bold text-red-900 mt-0 mb-2">Using it to lose weight</h3>
+              <p class="text-gray-700 text-sm m-0">On top of normal meals, one a day pushes your weight up. That is its job.</p>
+            </div>
+          </div>
+        </div>
+
+        <div id="faq" class="scroll-mt-24 mt-16">
+          <h2 class="text-3xl font-black text-gray-900 mb-6">
+            15. Frequently Asked Questions
+          </h2>
+
+          <div class="faq-list">
+            {FAQS.map((f) => (
+              <details class="faq-item">
+                <summary><h3>{f.q}</h3></summary>
+                <div class="faq-answer"><p>{f.a}</p></div>
+              </details>
+            ))}
+          </div>
+        </div>
+
+        <div class="mt-16">
+          <h2 class="text-3xl font-black text-gray-900 mb-6">Related Guides</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <a href="/boost-very-high-calorie/" class="bg-gray-50 border border-gray-200 rounded-2xl p-6 hover:shadow-md transition-shadow no-underline group">
+              <p class="text-[#FF4500] font-black text-xs uppercase tracking-widest mb-2">Buyer Question</p>
+              <h3 class="text-gray-900 font-bold text-lg group-hover:text-[#1E90FF] transition-colors">Boost Very High Calorie</h3>
+              <p class="text-gray-500 text-sm mt-2">530 calories in the same 8 fl oz, and who needs it.</p>
+            </a>
+            <a href="/ensure-shakes-compared/" class="bg-gray-50 border border-gray-200 rounded-2xl p-6 hover:shadow-md transition-shadow no-underline group">
+              <p class="text-[#FF4500] font-black text-xs uppercase tracking-widest mb-2">Comparison</p>
+              <h3 class="text-gray-900 font-bold text-lg group-hover:text-[#1E90FF] transition-colors">Ensure Shakes Compared</h3>
+              <p class="text-gray-500 text-sm mt-2">Ensure Plus and the rest of the range by label.</p>
+            </a>
+            <a href="/best-protein-powder-for-weight-gain/" class="bg-gray-50 border border-gray-200 rounded-2xl p-6 hover:shadow-md transition-shadow no-underline group">
+              <p class="text-[#FF4500] font-black text-xs uppercase tracking-widest mb-2">Best List</p>
+              <h3 class="text-gray-900 font-bold text-lg group-hover:text-[#1E90FF] transition-colors">Best Weight Gain Protein Powder</h3>
+              <p class="text-gray-500 text-sm mt-2">Six tubs for adding calories and protein.</p>
+            </a>
+          </div>
+        </div>
+
+        <div class="mt-16 bg-gray-900 text-white rounded-2xl p-6 md:p-8">
+          <h2 class="text-2xl font-black text-white mb-4">The Bottom Line</h2>
+          <p class="text-gray-300 leading-relaxed mb-4">
+            Boost Plus is a fair everyday weight-gain drink: 360 calories, 14 g of protein and some fiber, for about $2.34 a carton by the case. It does nearly the same job as Ensure Plus, so let taste and price decide.
+          </p>
+          <p class="text-gray-300 leading-relaxed mb-4">
+            If calories are the whole point, check <a href="/boost-very-high-calorie/" class="text-white underline">Boost Very High Calorie</a> first. At the same store it gave 47 percent more calories for 27 cents more.
+          </p>
+        </div>
+
+        <MoreInCategory category="Weight Gain Protein Powder" links={moreInCategory} />
+
+        <AuthorBio />
+      </div>
+    </div>
+  </article>
+</Layout>
